@@ -261,7 +261,7 @@ services:
       kafka3: {condition: service_healthy}
       topic-init: {condition: service_completed_successfully}
     profiles: [grading]
-    restart: "no"
+    restart: unless-stopped
 
 volumes:
   redis_data:
