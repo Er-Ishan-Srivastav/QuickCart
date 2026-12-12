@@ -1,4 +1,4 @@
-"""Run historical and live Gold ETL on a recurring schedule."""
+"""Run historical Bronze, Silver and Gold ETL plus live Gold on a schedule."""
 import os
 import subprocess
 import time
