@@ -21,9 +21,10 @@ def test_read_batch_metrics_adds_historical_and_live_sections(tmp_path):
     gold.mkdir()
     (gold / "_quickcart_batch_metrics.json").write_text(
         json.dumps({
+            "bronze": {"gold_rows": 0, "dq_checks_passed": 2},
             "historical": {"gold_rows": 100, "dq_checks_passed": 5},
             "live": {"gold_rows": 20, "dq_checks_passed": 2},
         }),
         encoding="utf-8",
     )
-    assert read_batch_metrics(tmp_path) == {"gold_rows": 120, "dq_checks": 7}
+    assert read_batch_metrics(tmp_path) == {"gold_rows": 120, "dq_checks": 9}
