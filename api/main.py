@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 import asyncio, json, time
 from datetime import datetime, timezone
+from uuid import uuid4
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -281,24 +282,58 @@ def ops_metrics():
     result["ai_scoring_p95_ms"]=round(sorted(ai)[int((len(ai)-1)*0.95)],2) if ai else 0
     return result
 
+@app.get("/api/v1/ops/saarthi")
+def ops_saarthi_status():
+    state = r.hgetall("qc:saarthi:beacon")
+    try:
+        metrics = json.loads(state.get("last_metrics", "{}"))
+    except (TypeError, ValueError):
+        metrics = {}
+    return {
+        "last_attempt_at": state.get("last_attempt_at"),
+        "last_http_status": state.get("last_http_status"),
+        "last_error": state.get("last_error"),
+        "metrics": metrics,
+    }
+
 @app.websocket("/ws/v1/quickcart")
 async def websocket_endpoint(ws: WebSocket):
-    await ws.accept(); pubsub=r.pubsub(); pubsub.subscribe("qc:events")
+    await ws.accept()
+    client_id = uuid4().hex
+    clients_key = "qc:telemetry:ws_clients"
+    r.sadd(clients_key, client_id)
+    r.expire(clients_key, 60)
+    pubsub = r.pubsub()
+    pubsub.subscribe("qc:events")
+    last_client_refresh = time.monotonic()
     try:
         while True:
-            message=await asyncio.to_thread(pubsub.get_message,ignore_subscribe_messages=True,timeout=1.0)
+            message = await asyncio.to_thread(
+                pubsub.get_message,
+                ignore_subscribe_messages=True,
+                timeout=1.0,
+            )
             if message:
-                data=message["data"]
+                data = message["data"]
                 try:
-                    event=json.loads(data)
-                    event_time=event.get("event_time")
+                    event = json.loads(data)
+                    event_time = event.get("event_time")
                     if event_time:
-                        sent_at=datetime.now(timezone.utc)
-                        source=datetime.fromisoformat(event_time.replace("Z","+00:00"))
-                        latency=max(0,(sent_at-source).total_seconds()*1000)
-                        r.lpush("qc:metrics:screen_latency_ms",round(latency,2)); r.ltrim("qc:metrics:screen_latency_ms",0,499)
+                        sent_at = datetime.now(timezone.utc)
+                        source = datetime.fromisoformat(event_time.replace("Z", "+00:00"))
+                        latency = max(0, (sent_at - source).total_seconds() * 1000)
+                        r.lpush("qc:metrics:screen_latency_ms", round(latency, 2))
+                        r.ltrim("qc:metrics:screen_latency_ms", 0, 499)
                     await ws.send_text(data)
-                except Exception: break
+                except Exception:
+                    break
+            now = time.monotonic()
+            if now - last_client_refresh >= 20:
+                r.expire(clients_key, 60)
+                last_client_refresh = now
             await asyncio.sleep(0.05)
-    except WebSocketDisconnect: pass
-    finally: pubsub.close()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        r.srem(clients_key, client_id)
+        pubsub.close()
