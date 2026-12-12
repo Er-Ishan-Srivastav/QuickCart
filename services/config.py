@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     simulator_api_url: str = "http://localhost:8000"
     simulator_rate_per_sec: int = 10
     simulator_seed: int = 20261212
+    saarthi_beacon_url: str = "https://cdefohsbowuuafbohiyc.supabase.co/functions/v1/coding-grader"
+    saarthi_api_key: str = ""
+    saarthi_beacon_key: str = ""
+    saarthi_hack: int = 1
+    saarthi_team: int = 5
+    saarthi_beacon_interval_seconds: int = 10
+    saarthi_timeout_seconds: int = 5
 
     @property
     def kafka_servers(self) -> list[str]:
