@@ -158,10 +158,12 @@ must be captured from actual runtime runs:
 | Checkpoint 3 | >=1,000 end-to-end EPS for 5 minutes with measured rate, lag and latency. |
 | Final | >=5,000 EPS for 10 minutes, end-to-end P95 <3s, AI P95 <500ms, and broker/worker recovery with event-ID reconciliation and no data loss. |
 
-The existing front end contains a customer basket and operations control tower
-in one React application. WebSocket updates are implemented for order events;
-the broader dashboard also retains periodic polling. A second independently
-deployed, exclusively push-driven front end is not claimed.
+The React application exposes separate customer and operations routes at
+/customer and /ops, with / retaining the combined overview. Both views connect
+to the same WebSocket event stream: order and inventory events refresh current
+state, and rider position events update the fleet view. A 60-second polling
+fallback remains for resilience. The two views are routes in one React
+application, not independently deployed frontends.
 
 The current ETA model is trained on synthetic simulator labels. The demand model
 is not selected for online blending because the recent-four-hour baseline
