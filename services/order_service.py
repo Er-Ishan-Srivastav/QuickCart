@@ -109,6 +109,9 @@ class OrderService:
                      "total_quantity":sum(x["quantity"] for x in items),"queue_length":queue_len,"rainfall_mm":float(request.get("rainfall_mm",0)),
                      "hour":datetime.now(ZoneInfo("Asia/Kolkata")).hour}
             eta=eta_predictor.predict(feature)
+            self.r.lpush("qc:metrics:ai_scoring_ms", eta["scoring_latency_ms"])
+            self.r.ltrim("qc:metrics:ai_scoring_ms", 0, 499)
+            self.r.incr("qc:telemetry:ai_scored_total")
             now=datetime.now(timezone.utc)
             order={"order_id":order_id,"customer_id":request.get("customer_id",f"CUS-{uuid4().hex[:8]}"),
                    "customer_lat":lat,"customer_lon":lon,"items":items,"cart_value":round(cart_value,2),
@@ -118,9 +121,6 @@ class OrderService:
             event=event_envelope("order_placed",order_id,order)
             result=self.inventory.reserve(order,store["store_id"],event)
             if result[0]:
-                self.r.lpush("qc:metrics:ai_scoring_ms", eta["scoring_latency_ms"])
-                self.r.ltrim("qc:metrics:ai_scoring_ms", 0, 499)
-                self.r.incr("qc:telemetry:ai_scored_total")
                 for line in items:
                     stock=self.inventory.get_stock(store["store_id"],line["sku_id"])
                     if stock and stock["available"] == 0:
