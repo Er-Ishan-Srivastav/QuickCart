@@ -1,6 +1,6 @@
 # ML handover to Ishan
 
-**Branch:** `feature/ankita-ml` | **Owner folder:** `ml/` only | **Latest commit:** run `git log -1 --oneline` after pushing and paste here
+**Branch:** `feature/ankita-ml` | **Owner folder:** `ml/` only | **Latest commit:** 57978c4
 **Run:** `python -m quickcart_ml.cli train-all` | **Test:** `cd ml && PYTHONPATH=src:. python -m unittest discover -s tests -t .` (15 tests, pass)
 **Outputs:** `ml/artifacts/` (models), `ml/reports/` (metrics, samples, data dictionaries)
 
