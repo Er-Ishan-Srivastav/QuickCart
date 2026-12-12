@@ -52,7 +52,9 @@ def main():
         bootstrap_servers=[x.strip() for x in args.bootstrap_servers.split(",")],
         value_serializer=lambda value: json.dumps(value, separators=(",", ":")).encode(),
         acks="all", retries=10, enable_idempotence=True,
-        max_in_flight_requests_per_connection=5,
+        # kafka-python requires one in-flight request per connection when
+        # producer idempotence is enabled.
+        max_in_flight_requests_per_connection=1,
         linger_ms=10, batch_size=65536, compression_type="gzip",
         buffer_memory=67108864,
     )
