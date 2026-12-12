@@ -9,6 +9,7 @@ help:
 	@echo "simulator   Start live customer-order and telemetry simulator"
 	@echo "ui          Start React customer + operations UI"
 	@echo "batch       Run historical Bronze/Silver/Gold batch pipeline"
+	@echo "schedule    Start recurring historical/live Gold ETL scheduler"
 	@echo "train       Train ETA and 4-hour demand models (local Python env)"
 	@echo "test        Run Python unit tests"
 	@echo "beacon      Start the Saarthi telemetry beacon (requires .env keys)"
@@ -70,3 +71,6 @@ sim1000:
 
 sim5000:
 	$(COMPOSE) --profile demo run --rm --no-deps simulator python simulator/quickcart_simulator.py --mode kafka --rate 5000 --duration 600
+
+schedule:
+	$(COMPOSE) --profile scheduler up -d --build batch-scheduler
