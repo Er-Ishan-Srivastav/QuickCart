@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 INTERVAL_SECONDS = max(300, int(os.getenv("BATCH_INTERVAL_SECONDS", "86400")))
 RUN_ON_START = os.getenv("BATCH_RUN_ON_START", "true").lower() in {"1", "true", "yes"}
 SPARK_SUBMIT = os.getenv("SPARK_SUBMIT", "spark-submit")
-JOBS = ("batch/build_gold.py", "batch/build_live_gold.py")
+JOBS = ("batch/build_bronze.py", "batch/build_gold.py", "batch/build_live_gold.py")
 
 
 def run_cycle():
