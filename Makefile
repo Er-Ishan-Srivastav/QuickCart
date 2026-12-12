@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help up down logs ps bootstrap stream simulator ui batch train test lint clean beacon sim100 sim1000 sim5000
+.PHONY: help up down logs ps bootstrap stream simulator ui batch train test lint clean beacon sim100 sim1000 sim5000 schedule recovery
 
 help:
 	@echo "up          Build and start core services, Kafka topics and API"
@@ -74,3 +74,6 @@ sim5000:
 
 schedule:
 	$(COMPOSE) --profile scheduler up -d --build batch-scheduler
+
+recovery:
+	bash scripts/run_fault_recovery_check.sh
