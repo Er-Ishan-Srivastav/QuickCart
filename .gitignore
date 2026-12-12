@@ -47,3 +47,6 @@ data/source/quickcart_freshretailnet_reference_dataset.zip
 
 # Locally trained model binaries (recreate with `make train`)
 artifacts/models/*.joblib
+/data/checkpoints/
+/frontend/node_modules/
+/frontend/dist/
