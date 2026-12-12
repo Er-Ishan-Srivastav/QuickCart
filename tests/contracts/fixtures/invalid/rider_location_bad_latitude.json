@@ -1,0 +1,15 @@
+{
+  "event_id": "evt-rider-bad-0001",
+  "event_type": "rider_location_updated",
+  "schema_version": 1,
+  "event_time": "2026-12-12T12:32:00Z",
+  "producer": "quickcart-simulator",
+  "entity_id": "RDR001",
+  "payload": {
+    "rider_id": "RDR001",
+    "lat": 95,
+    "lon": 72.879,
+    "speed_kmph": 24.5,
+    "status": "available"
+  }
+}

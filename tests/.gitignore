@@ -1,0 +1,3 @@
+# Generated reports are local evidence, not source code.
+reports/*
+!reports/.gitkeep

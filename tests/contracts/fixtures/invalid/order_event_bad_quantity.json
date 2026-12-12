@@ -1,0 +1,17 @@
+{
+  "event_id": "evt-order-bad-0001",
+  "event_type": "order_placed",
+  "schema_version": 1,
+  "event_time": "2026-12-12T12:30:00Z",
+  "producer": "quickcart-simulator",
+  "entity_id": "ORD-INVALID",
+  "payload": {
+    "order_id": "ORD-INVALID",
+    "customer_id": "CUS-0101",
+    "customer_lat": 19.076,
+    "customer_lon": 72.877,
+    "items": [{"sku_id": "SKU0001", "quantity": 0}],
+    "cart_value": 100,
+    "requested_at": "2026-12-12T12:30:00Z"
+  }
+}

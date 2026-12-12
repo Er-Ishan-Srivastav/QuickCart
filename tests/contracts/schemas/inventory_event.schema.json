@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quickcart.local/schemas/inventory_event.schema.json",
+  "title": "QuickCart inventory_event envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "event_time", "producer", "entity_id", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "event_type": {"type": "string", "minLength": 1},
+    "schema_version": {"type": "integer", "const": 1},
+    "event_time": {"type": "string", "format": "date-time"},
+    "producer": {"type": "string", "minLength": 1},
+    "entity_id": {"type": "string", "minLength": 1},
+    "payload": {
+      "type": "object",
+      "required": ["store_id", "sku_id", "quantity_delta", "reason"],
+      "properties": {
+        "store_id": {"type": "string", "minLength": 1},
+        "sku_id": {"type": "string", "minLength": 1},
+        "quantity_delta": {"type": "integer"},
+        "reason": {"type": "string", "enum": ["sale", "restock", "damage", "return", "adjustment"]},
+        "order_id": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
