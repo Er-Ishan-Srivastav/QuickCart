@@ -38,6 +38,11 @@ class FakeRedis:
     def get(self, key):
         return self.values.get(key)
 
+    def incr(self, key, amount=1):
+        value = int(self.values.get(key, 0)) + int(amount)
+        self.values[key] = value
+        return value
+
     def geosearch(self, *args, **kwargs):
         return []
 
