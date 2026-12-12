@@ -15,9 +15,10 @@ def main():
     spark = SparkSession.builder.appName("QuickCart-Live-Gold").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     try:
-        if not Path(BRONZE).exists():
+        bronze_path = Path(BRONZE)
+        if not bronze_path.exists() or not any(bronze_path.rglob("*.parquet")):
             print(
-                f"No Bronze event path at {BRONZE}; start Spark streaming and simulator before running live Gold.",
+                f"No Bronze event Parquet files at {BRONZE}; live Gold will run after streaming data arrives.",
                 flush=True,
             )
             return
