@@ -78,20 +78,20 @@ def main():
             if kind == "order":
                 sku = rng.choice(active[sid])
                 entity = f"LOAD-ORD-{uuid.uuid4().hex[:12]}"
-                event = event_envelope("load_test_order", entity, {
+                quantity = rng.randint(1, 3)
+                event = event_envelope("order_placed", entity, {
                     "order_id": entity,
-                    "store_id": sid,
-                    "sku_id": sku,
-                    "quantity": rng.randint(1, 3),
-                    "customer_lat": float(store["latitude"]) + rng.uniform(-0.01, 0.01),
-                    "customer_lon": float(store["longitude"]) + rng.uniform(-0.01, 0.01),
+                    "selected_store_id": sid,
+                    "items": [{"sku_id": sku, "quantity": quantity}],
+                    "cart_value": 0.0,
+                    "status": "accepted",
                     "load_test": True,
                 }, "quickcart-load-test")
                 topic, key = "order_event", entity
             elif kind == "inventory":
                 sku = rng.choice(active[sid])
                 entity = f"{sid}:{sku}"
-                event = event_envelope("load_test_inventory_check", entity, {
+                event = event_envelope("inventory_adjustment", entity, {
                     "store_id": sid, "sku_id": sku, "quantity_delta": 0,
                     "reason": "load_test_noop", "load_test": True,
                 }, "quickcart-load-test")
