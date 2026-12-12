@@ -65,11 +65,16 @@ def read_batch_metrics(data_lake_dir):
     except (OSError, ValueError, TypeError):
         payload = {}
 
+    bronze = payload.get("bronze") or {}
     historical = payload.get("historical") or {}
     live = payload.get("live") or {}
     return {
         "gold_rows": int(historical.get("gold_rows", 0)) + int(live.get("gold_rows", 0)),
-        "dq_checks": int(historical.get("dq_checks_passed", 0)) + int(live.get("dq_checks_passed", 0)),
+        "dq_checks": (
+            int(bronze.get("dq_checks_passed", 0))
+            + int(historical.get("dq_checks_passed", 0))
+            + int(live.get("dq_checks_passed", 0))
+        ),
     }
 
 
