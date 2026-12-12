@@ -172,3 +172,29 @@ make sim5000
 ```
 
 The 100 EPS, 1,000 EPS, and 5,000 EPS commands are load tests, not pre-filled success claims. A stage is achieved only when the beacon reports sustained measured rates and the relevant latency, lag, and recovery criteria pass. The 5,000 EPS test can saturate local Docker resources; monitor broker, Spark and Redis health. Run broker/worker failure injection separately and verify produced event IDs against processed/hot-store records before claiming no-loss recovery.
+
+
+### Scheduled ETL, dedicated frontend views, and fault recovery
+
+The scheduled Gold ETL service runs historical and live Gold jobs at startup and
+then at the configured cadence. Start it with:
+
+~~~bash
+make schedule
+~~~
+
+Set BATCH_INTERVAL_SECONDS in .env to change the interval (default 86400 seconds).
+The single React frontend exposes dedicated customer and operations views at
+http://localhost:5173/customer and http://localhost:5173/ops; the root route
+retains the combined overview. WebSocket events refresh order/inventory state
+and rider positions, with a slower 60-second polling fallback.
+
+The recovery acceptance script can be run with:
+
+~~~bash
+make recovery
+~~~
+
+See docs/SAARTHI_LIVE_CHECKS.md for exact metric provenance, beacon setup,
+staged throughput runs, and the limits on what each acceptance test proves.
+The API exposes the most recent beacon state at GET /api/v1/ops/saarthi.
