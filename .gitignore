@@ -41,3 +41,9 @@ tmp/
 
 # Generated model artifacts: commit only deliberately selected, reasonably small demo models
 artifacts/tmp/
+
+# Large user-provided FreshRetailNet-referenced dataset archive (keep locally, do not push to Git)
+data/source/quickcart_freshretailnet_reference_dataset.zip
+
+# Locally trained model binaries (recreate with `make train`)
+artifacts/models/*.joblib

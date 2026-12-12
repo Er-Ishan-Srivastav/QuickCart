@@ -1,0 +1,14 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+node_modules
+frontend/node_modules
+data/raw
+data/processed
+data/lake
+data/checkpoints
+artifacts/models/*.joblib
+.env
+*.zip

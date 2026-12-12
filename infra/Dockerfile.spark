@@ -1,0 +1,8 @@
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless procps && rm -rf /var/lib/apt/lists/*
+# Keep the repository root importable for Spark jobs launched by file path.
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 PATH=/usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH PYSPARK_PYTHON=python3 PYTHONPATH=/app
+RUN pip install --no-cache-dir pyspark==3.5.3 redis==5.2.1
+COPY . .
+CMD ["python", "-c", "import pyspark; print('Spark runtime ready')"]

@@ -1,58 +1,42 @@
 # Contributing to QuickCart
 
-## Before making changes
+## Current branch ownership
+
+Ishan is building the complete integrated product directly on `develop` for the current hackathon sprint. The other five contributors must work only in their own feature branches. Do not push to `develop` or `main`, and do not merge your branch unless Ishan requests it.
+
+Read [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for the branch map and exact commands.
+
+## Member workflow
 
 ```bash
-git switch develop
-git pull --rebase origin develop
-git switch -c feature/<owner>-<module>
+git fetch origin
+git switch --track origin/feature/<your-assigned-branch>
+git status --short --branch
 ```
 
-Use the branch names in `docs/GIT_WORKFLOW.md`.
-
-## While working
-
-- Work primarily inside your owned folders.
-- Do not independently rename shared topics, JSON fields, Redis key namespaces, API routes or Parquet table names.
-- If a shared contract needs changing, open a small PR or raise it in the team integration channel first.
-- Commit at meaningful checkpoints; do not wait until the module is complete.
-- Keep generated data and secrets out of Git.
-
-## Before opening a PR
+Work inside your owned folder, commit meaningful increments and push only your feature branch:
 
 ```bash
-git status
-git diff --check
-# Run the tests relevant to your module
-git fetch origin
-git rebase origin/develop
+git add <your-owned-folder>
+git commit -m "feat(scope): describe your work"
 git push -u origin HEAD
 ```
 
-Open a PR from your feature branch into `develop`. Include:
+## Handoff to Ishan
 
-1. What changed.
-2. How to run it.
-3. Tests run and their results.
-4. Interface/schema changes.
-5. Known limitations or follow-up work.
-6. A screenshot or short clip for UI changes.
+When your independent module is ready, share:
 
-## Review and merge
+1. Feature branch and latest commit SHA.
+2. Exact setup/install/run commands.
+3. Tests run and their output.
+4. Example input and output.
+5. Public function/API/schema contracts.
+6. Known limitations and unfinished work.
 
-- The module owner confirms the implementation.
-- Kshitij checks the relevant tests and integration impact.
-- Ishan approves shared-contract and integration changes and merges the PR.
-- Resolve conflicts with the owner of the affected files. Do not force-push shared branches.
+Do not assume that a branch has been merged simply because it has been pushed.
 
-## Commit message convention
+## Safety rules
 
-Use concise imperative messages with a scope:
-
-```text
-feat(streaming): publish rider location events
-feat(order): reserve full basket atomically
-fix(batch): flag invalid store-sku combinations
-test(inventory): cover concurrent reservations
-docs(contracts): clarify order status payload
-```
+- Do not commit `.env`, credentials, API keys, extracted source data, generated Parquet, caches or temporary load-test data.
+- Do not change common event schemas, Kafka topic names, Redis key patterns or API routes without approval from Ishan.
+- Never force-push or rewrite shared branch history.

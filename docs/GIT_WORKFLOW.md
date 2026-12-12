@@ -1,132 +1,86 @@
-# GitHub collaboration workflow
+# Git workflow — Ishan's solo integration build
 
-## Branch model
+## Current operating model
 
-- `main`: stable final submission only.
-- `develop`: shared integration branch; it must remain runnable.
-- Feature branches are short-lived and owned by one person.
+Ishan is building the complete integrated QuickCart application directly on `develop` so the project does not wait for the five parallel contributors. The other five members must continue to work only on their assigned feature branches. Their work remains separate until Ishan explicitly reviews and chooses to integrate it.
 
-The starter repository has `main`, `develop`, and one empty feature branch per owner pre-created. Check out your assigned branch after cloning.
+This is a deliberate temporary workflow for the hackathon. It is not the team's usual production branching convention.
 
-Recommended branches:
+## Branch ownership
 
-| Owner | Branch |
-|---|---|
-| Ishan | `feature/ishan-platform-order` |
-| Siddhi | `feature/siddhi-streaming` |
-| Rutik | `feature/rutik-batch-etl` |
-| Ankita | `feature/ankita-ml` |
-| Harsh | `feature/harsh-fullstack` |
-| Kshitij | `feature/kshitij-qa` |
+| Branch | Owner | Rule |
+|---|---|---|
+| `main` | Ishan / release owner | Submission-ready branch; do not push during active development |
+| `develop` | Ishan | Ishan's complete end-to-end implementation and integration branch |
+| `feature/siddhi-streaming` | Siddhi | Streaming experiments and independently developed module only |
+| `feature/rutik-batch-etl` | Rutik | Batch ETL and independent Gold outputs only |
+| `feature/ankita-ml` | Ankita | ETA and demand model module only |
+| `feature/harsh-fullstack` | Harsh | FastAPI/React module only |
+| `feature/kshitij-qa` | Kshitij | QA, load and reliability tests only |
+| `feature/ishan-platform-order` | Reserved | Not used for Ishan's current solo build; do not push here unless Ishan asks |
 
-## One-time GitHub setup (Ishan)
+## Ishan's workflow
 
-1. Create an empty GitHub repository named `QuickCart-Team5` (do not initialise it with a README if this local starter already has one).
-2. Add the five teammates as collaborators with **Write** access. Keep repository administration with the team lead.
-3. Push all initial branches using the command below. `main` and `develop` are already initialized locally.
-4. Protect `main` so changes go through a PR; keep Ishan as the release integrator.
-5. Create a GitHub Project board with columns: `Backlog`, `Ready`, `In Progress`, `Review`, `Blocked`, `Done`.
-6. Add labels: `platform`, `streaming`, `batch`, `ml`, `frontend`, `qa`, `integration`, `blocker`, `p0`, `p1`.
-7. Share the repository URL and confirm every member can clone, create a branch and push.
-
-## Initial push (Ishan)
-
-After creating the empty GitHub repository, run from the project root:
-
-```bash
-git remote add origin https://github.com/<OWNER>/QuickCart-Team5.git
-git push -u origin --all
-```
-
-Replace `<OWNER>` with the GitHub account or organisation that owns the repository.
-
-## Clone (all members)
-
-```bash
-git clone https://github.com/<OWNER>/QuickCart-Team5.git
-cd QuickCart-Team5
-git fetch origin
-```
-
-Then check out the exact branch assigned to you:
-
-| Member | Command |
-|---|---|
-| Ishan | `git switch --track origin/feature/ishan-platform-order` |
-| Siddhi | `git switch --track origin/feature/siddhi-streaming` |
-| Rutik | `git switch --track origin/feature/rutik-batch-etl` |
-| Ankita | `git switch --track origin/feature/ankita-ml` |
-| Harsh | `git switch --track origin/feature/harsh-fullstack` |
-| Kshitij | `git switch --track origin/feature/kshitij-qa` |
-
-## Set your commit identity (each member, once per clone)
-
-The starter's two setup commits use a neutral local placeholder identity. Set your own Git identity before making your first personal commit:
-
-```bash
-git config user.name "Your Full Name"
-git config user.email "your-verified-github-email-or-noreply-address"
-```
-
-Use an email associated with your GitHub account (or its GitHub-provided noreply address) if you want your commits attributed to your profile.
-
-## Daily/continuous work loop
-
-At the start of a work slice:
+Ishan works directly on `develop`:
 
 ```bash
 git switch develop
-git pull --rebase origin develop
-git switch -c feature/<your-name>-<module>
+git pull --ff-only origin develop
+# edit and test the integrated application
+git status
+git add <specific-files>
+git commit -m "feat(scope): describe implementation"
+git push origin develop
 ```
 
-Commit and push frequently:
+Before each push, run at least:
 
 ```bash
-git add <your-owned-files>
-git commit -m "feat(scope): describe the change"
+python -m compileall -q api services simulator streaming batch ml scripts tests
+python -m pytest -q
+git diff --check
+```
+
+Run Docker/Spark integration checks whenever the local environment is available. Do not claim throughput or failure-resilience targets without measured results.
+
+## Other members' workflow
+
+The five contributors work only on their own feature branch. They must not push to `develop` or `main`.
+
+```bash
+git clone https://github.com/Er-Ishan-Srivastav/QuickCart-Team5.git
+cd QuickCart-Team5
+git fetch origin
+git switch --track origin/feature/<your-assigned-branch>
+```
+
+Commit and push only to that branch:
+
+```bash
+git status --short --branch
+git add <your-owned-folder>
+git commit -m "feat(scope): describe your change"
 git push -u origin HEAD
 ```
 
-Open a Pull Request with:
+Do not merge or open an automatic PR into `develop` unless Ishan specifically requests it. At handoff, give Ishan the branch name, latest commit SHA, setup/run commands, test results, sample input/output and known limitations.
 
-- **base:** `develop`
-- **compare:** your feature branch
-- **reviewers:** Ishan plus the relevant adjacent owner; Kshitij checks tests where relevant
+## Shared repository rules
 
-After review, merge the PR (prefer squash merge for short hackathon branches), then delete the feature branch. Before starting the next slice, sync with `develop` again.
+- Never use `git push --force` on shared branches.
+- Do not change common event schemas, topic names, Redis key namespaces, API routes or data contracts without telling Ishan first.
+- Do not commit `.env`, credentials, extracted raw data, generated Parquet, caches or temporary benchmark output.
+- Do not rewrite history or amend a commit that has already been pushed.
+- If a conflict occurs, stop and ask Ishan; do not resolve another owner's changes by guessing.
 
-## Integration cadence
+## Commit message convention
 
-- Every member pushes a first skeleton/interface commit early.
-- Integrate at least once per hour, or immediately when a contract is ready.
-- Do not hold large branches until the module is "finished".
-- Keep `develop` runnable; do not merge knowingly broken work.
-- Only Ishan merges `develop` into `main` for release/submission.
-
-## Avoiding conflicts
-
-- Keep each member inside their owned folders.
-- Shared files (`docs/INTEGRATION_CONTRACTS.md`, dependency manifests, Compose files and common config) require Ishan's coordination.
-- Do not let two members edit the same dependency file in parallel. Send additions to the owner, who merges them together.
-- Rebase only your own feature branch. Never rebase or force-push `develop` or `main`.
-- Do not commit generated CSV/Parquet, extracted data, models larger than the repository limit, local databases or `.env`.
-
-## Quick recovery commands
-
-```bash
-# See current branch and uncommitted work
-git status --short --branch
-
-# Update your feature branch from the integration branch
-git fetch origin
-git rebase origin/develop
-
-# If a rebase becomes confusing, abort it safely
-git rebase --abort
-
-# Inspect recent history
-git log --oneline --graph --decorate -12
+```text
+feat(order): reserve complete basket atomically
+feat(streaming): add five-minute store windows
+feat(batch): write store-hour Gold metrics
+feat(ml): add four-hour SKU forecast
+feat(frontend): show live order and stock updates
+test(reliability): verify restart and replay behavior
+docs(platform): update local run instructions
 ```
-
-Do not use `git reset --hard`, `git clean -fd`, or force-push as a routine conflict-resolution method. Ask the file owner before discarding shared work.

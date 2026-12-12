@@ -1,0 +1,9 @@
+{
+  "version": "synthetic-hgb-v1",
+  "train_rows": 96000,
+  "test_rows": 24000,
+  "mae_synthetic_minutes": 0.9623,
+  "rmse_synthetic_minutes": 1.2046,
+  "r2_synthetic": 0.9507,
+  "label_provenance": "synthetic simulator labels; not measured delivery outcomes"
+}

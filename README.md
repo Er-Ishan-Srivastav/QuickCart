@@ -1,93 +1,136 @@
 # QuickCart — Team 5
 
-Real-time grocery delivery platform for the C-DAC PGCP-BDA Real-Time Big Data Hackathon.
+Real-time grocery delivery prototype for the C-DAC PGCP-BDA Big Data Hackathon.
 
-## Team and ownership
+## Current implementation
 
-| Member | Role | Primary ownership |
-|---|---|---|
-| Ishan Srivastav | Team Lead / Platform & Order Orchestration | Architecture, integration contracts, Docker/platform, reference-data bootstrap, Redis operational state, store selection, atomic inventory reservation |
-| Siddhi Sandip Patil | Data Engineer — Streaming | Python event producers, Kafka topics/partitioning, Spark Structured Streaming, event windows and streaming aggregates |
-| Rutik Bhupal Dhere | Data Engineer — Batch | Dataset profiling, assortment-quality handling, Bronze/Silver/Gold ETL, Parquet and business analytics |
-| Ankita Rajendra Hiwale | ML Engineer | Synthetic ETA labels, ETA model, four-hour store-SKU forecast, model evaluation and restock recommendations |
-| Harshavardhan Tarachand Dhole (Harsh) | Full-stack Developer | FastAPI, WebSocket, customer app, store-operations dashboard and live UI integration |
-| Kshitij Dhiraj Jaiswal | QA & Reliability Engineer | Functional/integration tests, concurrency and inventory tests, data reconciliation, load/latency testing, failure tests and submission verification |
+This branch contains a working first implementation slice for:
 
-## Project objective
+- Redis reference-data bootstrap and inventory state.
+- Haversine nearest eligible store selection.
+- Atomic whole-basket inventory reservation using Redis Lua.
+- Order status lifecycle and Redis outbox for Kafka publication.
+- FastAPI endpoints and WebSocket event push.
+- Kafka operational consumers for inventory and rider telemetry.
+- Fresh customer-basket and rider event simulator.
+- Spark Structured Streaming Bronze Parquet ingestion.
+- PySpark batch Silver/Gold outputs.
+- Synthetic ETA regression model and four-hour hourly-vector demand model.
+- React customer checkout and store-operations dashboard.
 
-Build a live QuickCart system that accepts grocery orders, selects the nearest store that can fulfil the entire basket, reserves inventory safely, predicts delivery time, assigns an available rider, tracks order progress, and produces a four-hour store-SKU demand forecast and restock list.
+### Model evidence and limitations
 
-## Architecture requirements
+- ETA MAE is approximately 0.96 minutes on a held-out synthetic simulator-label set. This is not measured delivery accuracy.
+- The current four-hour demand model has held-out MAE 0.306 units versus 0.259 for the recent-four-hour baseline. The operational restock output therefore selects the baseline (ML blend weight 0) and exposes the model prediction separately. The current demand model is not yet better than the baseline.
+- Demand labels are the next four hours of observed, stockout-censored sales, not true latent demand.
 
-The required pipeline is:
+The 5,000 events/sec, p95 latency and failure-recovery targets are NOT claimed as met until measured in the target environment.
 
-`Simulator → Kafka (3+ partitions) → Spark Structured Streaming → Redis + Parquet → AI → FastAPI/WebSocket → React frontend`
+## Dataset
 
-The batch path produces Bronze, Silver and Gold datasets. The live dashboard must be driven by current simulator and pipeline events, not static or prerecorded dashboard values.
+Preferred source: `quickcart_freshretailnet_reference_dataset.zip` (user-provided, synthetic, FreshRetailNet schema-referenced). Extract to:
 
-## Repository layout
+`data/raw/quickcart_freshretailnet_reference_dataset/`
 
-```text
-.
-├── api/                  # API request/response contracts
-├── services/             # Order orchestration and operational services
-├── simulator/            # Live order, inventory and rider event producers
-├── streaming/             # Kafka consumers and Spark Structured Streaming
-├── batch/                 # Bronze → Silver → Gold ETL
-├── ml/                    # ETA and demand forecasting
-├── frontend/              # Customer and store-operations UI
-├── tests/                 # Functional, integration, load and resilience tests
-├── infra/                 # Docker Compose and deployment configuration
-├── data/
-│   ├── source/            # Versioned compressed source dataset
-│   ├── raw/               # Extracted source files (not committed)
-│   ├── processed/         # Cleaned data (not committed)
-│   └── lake/              # Bronze/Silver/Gold Parquet output (not committed)
-├── artifacts/models/      # Small model artifacts required for the demo
-└── docs/                  # Ownership, Git workflow and integration contracts
+Required files include `dark_stores.csv`, `sku_catalogue.csv`, `store_sku_capacity.csv`, `historical_store_sku_daily.csv.gz`, `historical_order_items.csv.gz`, `weather_daily.csv`, and `festival_calendar.csv`.
+
+The new archive is intentionally not committed in this code patch because it is a 37 MB source asset. The repository's earlier `dark_store_custom_dataset.zip` is not a drop-in replacement for hourly forecast training; it lacks hourly vectors. See [implementation notes](docs/IMPLEMENTATION_NOTES.md).
+
+## Local setup (recommended: Docker Compose)
+
+1. Install Docker Desktop with WSL2 integration and Docker Compose v2.
+2. Extract the preferred FreshRetailNet-referenced archive into:
+   `data/raw/quickcart_freshretailnet_reference_dataset/`
+3. Create a local `.env` from `.env.example` (the defaults target host-side commands):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   PowerShell: `Copy-Item .env.example .env`
+
+4. Start Redis, the three Kafka brokers, topic initialization, API and operational workers:
+
+   ```bash
+   docker compose -f infra/docker-compose.yml up -d --build
+   ```
+
+5. Bootstrap reference stores, catalogue, assortments, reverse SKU-to-store availability index and opening inventory (run once on a fresh Redis volume). If you previously bootstrapped an older build, stop the simulator, complete/cancel all active orders, then use `--reset` to rebuild the new indexes:
+
+   ```bash
+   docker compose -f infra/docker-compose.yml --profile init run --rm bootstrap
+   # For an existing Redis dataset from an older QuickCart build only:
+   # docker compose -f infra/docker-compose.yml --profile init run --rm bootstrap python -m services.bootstrap --reset
+   ```
+
+6. Start Spark streaming, the simulator and UI in separate terminals/commands:
+
+   ```bash
+   docker compose -f infra/docker-compose.yml --profile streaming up -d --build spark-stream spark-aggregations
+   docker compose -f infra/docker-compose.yml --profile ui up -d --build frontend
+   docker compose -f infra/docker-compose.yml --profile demo up -d --build simulator
+   ```
+
+   The customer/ops UI is at `http://localhost:5173`; API docs are at `http://localhost:8000/docs`. The customer catalogue includes stock availability across active stores, while store operations shows stock coverage, low-stock alerts and live SLA countdowns. The streaming profile starts both Bronze ingestion and five-minute Redis aggregation jobs.
+
+7. Run historical batch ETL and demand forecasting when desired:
+
+   ```bash
+   docker compose -f infra/docker-compose.yml --profile batch run --rm spark-batch
+   python -m ml.train_eta
+   python -m ml.train_demand
+   python -m ml.write_forecasts
+   ```
+
+   For the Python commands, create and activate a virtual environment first and run `pip install -r requirements.txt`.
+
+8. Check service state and health:
+
+   ```bash
+   docker compose -f infra/docker-compose.yml ps
+   curl http://localhost:8000/health
+   ```
+
+   Use `docker compose -f infra/docker-compose.yml down` to stop services. Add `-v` only when you deliberately want to delete Redis/Kafka persistent volumes.
+
+### Useful Make targets
+
+`make up`, `make bootstrap`, `make stream`, `make simulator`, `make ui`, `make batch`, `make train`, `make test`, `make down`. Run `make help` to see the commands.
+
+### Local Python mode
+
+If not using containers for Python services, start Redis and Kafka with Docker Compose, then create a Python 3.11 virtual environment and install `requirements.txt`. The host-side `.env.example` endpoints (`localhost:6379` and Kafka ports 19092/29092/39092) are intended for this mode. Spark streaming still requires Java 17, PySpark 3.5.3 and the Spark-Kafka connector.
+
+## Docker Compose notes
+
+The Compose file defines three Kafka KRaft brokers with replication factor 3 and minimum in-sync replicas 2, plus Redis. Broker health checks gate topic initialization and consumers. Confirm that all three brokers are healthy before performing a broker-kill resilience test. The preferred dataset archive is a user-provided source asset and is deliberately not committed in this code update; the extracted dataset folder is mounted into the containers.
+
+
+## API
+
+- `GET /health`
+- `GET /api/v1/stores`
+- `GET /api/v1/products?q=apple`
+- `GET /api/v1/stores/{store_id}/inventory`
+- `POST /api/v1/orders`
+- `GET /api/v1/orders/{order_id}`
+- `PATCH /api/v1/orders/{order_id}/status`
+- `GET /api/v1/ops/overview`
+- `GET /api/v1/ops/restock`
+- `GET /api/v1/ops/streaming`
+- `WS /ws/v1/quickcart`
+
+Example order:
+
+```json
+{
+  "customer_lat": 19.076,
+  "customer_lon": 72.877,
+  "items": [{"sku_id":"SKU0001","quantity":2}],
+  "cart_value": 63.78
+}
 ```
 
-## First-time setup
+## Important limitation
 
-1. Clone the repository.
-2. Extract `data/source/dark_store_custom_dataset.zip` into `data/raw/`.
-3. Copy `.env.example` to `.env` and set local values. Never commit `.env`.
-4. Read `docs/GIT_WORKFLOW.md` and `docs/INTEGRATION_CONTRACTS.md` before coding.
-5. Run only the bootstrap/health checks that the platform owner publishes. Application logic is being built during the hackathon.
-
-Example extraction (PowerShell):
-
-```powershell
-Expand-Archive -Path .\data\source\dark_store_custom_dataset.zip -DestinationPath .\data\raw -Force
-Copy-Item .env.example .env
-```
-
-Example extraction (Git Bash):
-
-```bash
-unzip -o data/source/dark_store_custom_dataset.zip -d data/raw
-cp .env.example .env
-```
-
-## Integration rules
-
-- `main` is the submission-ready branch. Do not push directly to `main`.
-- `develop` is the shared integration branch.
-- Each owner works on their own feature branch and opens a PR into `develop`.
-- Ishan is the integration gatekeeper and merges after the owner and QA checks are complete.
-- Shared contracts are changed only through a PR and must be communicated to all affected owners.
-- Keep PRs small and merge working slices frequently.
-- Do not commit extracted datasets, generated Parquet, `.env`, caches, or temporary load-test output.
-- Do not commit secrets, passwords, API keys or personal credentials.
-
-## Key documents
-
-- [Ownership and work boundaries](docs/OWNERSHIP.md)
-- [Git and collaboration workflow](docs/GIT_WORKFLOW.md)
-- [Integration contracts](docs/INTEGRATION_CONTRACTS.md)
-- [Dataset handoff and known caveats](docs/DATASET_HANDOFF.md)
-- [Milestones and definition of done](docs/MILESTONES.md)
-
-## Definition of done
-
-A feature is done only when its owner can demonstrate it, its interface matches the agreed contract, relevant tests pass, and it is integrated into `develop`. A file existing in a branch is not proof that the feature works.
+This is a first integrated implementation, not yet a validated production/hackathon-scale system. The following still require runtime verification in Docker: Kafka KRaft cluster startup, Spark connector execution, failure recovery, end-to-end p95 instrumentation, the 5k/sec sustained test, and the frontend production build. Redis/Kafka/Spark/Docker are not installed in the authoring runtime, so passing Python unit tests alone does not establish end-to-end performance. Do not claim any target is achieved until a measured run is recorded.

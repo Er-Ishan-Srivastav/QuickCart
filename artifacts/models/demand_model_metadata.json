@@ -1,0 +1,18 @@
+{
+  "examples": 252000,
+  "train_examples": 201894,
+  "test_examples": 50106,
+  "chronological_cutoff": "2026-11-29",
+  "mae_model": 0.3062,
+  "mae_recent4h_baseline": 0.2586,
+  "mae_selected_forecast": 0.2586,
+  "rmse_model": 0.5265,
+  "rmse_recent4h_baseline": 0.6308,
+  "rmse_selected_forecast": 0.6308,
+  "r2_model": 0.09,
+  "selected_method": "recent4h_baseline",
+  "selection_metric": "chronological_holdout_MAE",
+  "target": "next four hourly observed sales; stockout-censored",
+  "provenance": "synthetic data and synthetic labels",
+  "ensemble_ml_weight": 0.0
+}
