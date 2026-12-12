@@ -1,0 +1,39 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Extracted/generated data (keep the compressed seed archive under data/source)
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+data/lake/**
+!data/lake/**/.gitkeep
+
+# Local logs and temporary outputs
+logs/
+*.log
+tmp/
+
+# Generated model artifacts: commit only deliberately selected, reasonably small demo models
+artifacts/tmp/
