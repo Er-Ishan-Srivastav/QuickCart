@@ -428,7 +428,9 @@ def main():
         batch_size=65536,
         compression_type="gzip",
         enable_idempotence=True,
-        max_in_flight_requests_per_connection=5,
+        # kafka-python requires one in-flight request per connection when
+        # producer idempotence is enabled.
+        max_in_flight_requests_per_connection=1,
         buffer_memory=67108864,
     )
     rng = random.Random(args.seed)
