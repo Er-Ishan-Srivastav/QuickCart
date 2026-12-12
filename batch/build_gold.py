@@ -1,6 +1,7 @@
 """Build typed Silver hourly facts and Gold business summaries using PySpark."""
 import json
 import os
+from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F, types as T
 
@@ -14,8 +15,13 @@ def main():
     spark = SparkSession.builder.appName("QuickCart-Batch-Gold").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     try:
-        panel = spark.read.option("header", True).csv(
-            f"{ROOT}/historical_store_sku_daily.csv.gz"
+        bronze_panel = Path(f"{LAKE}/bronze/historical_store_sku_daily")
+        panel = (
+            spark.read.parquet(str(bronze_panel))
+            if bronze_panel.exists()
+            else spark.read.option("header", True).csv(
+                f"{ROOT}/historical_store_sku_daily.csv.gz"
+            )
         )
         ints = F.from_json(F.col("hours_sale"), T.ArrayType(T.IntegerType()))
         stocks = F.from_json(F.col("hours_stock_status"), T.ArrayType(T.IntegerType()))
@@ -99,8 +105,13 @@ def main():
             f"{LAKE}/gold/units_by_store_hour"
         )
 
-        order_items = spark.read.option("header", True).csv(
-            f"{ROOT}/historical_order_items.csv.gz"
+        bronze_items = Path(f"{LAKE}/bronze/historical_order_items")
+        order_items = (
+            spark.read.parquet(str(bronze_items))
+            if bronze_items.exists()
+            else spark.read.option("header", True).csv(
+                f"{ROOT}/historical_order_items.csv.gz"
+            )
         )
         revenue = (
             order_items
