@@ -35,6 +35,30 @@ def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_referenc
     if batch_df.rdd.isEmpty():
         return
 
+    invalid_count = batch_df.filter(~F.col("is_valid")).count()
+    if invalid_count:
+        invalid_rows = (batch_df.filter(~F.col("is_valid"))
+            .select("event_id", "event_type", "validation_error", "raw_json")
+            .limit(500).collect())
+        dlq = Redis.from_url(REDIS_URL, decode_responses=True)
+        pipe = dlq.pipeline(transaction=False)
+        for row in invalid_rows:
+            pipe.xadd("qc:stream:dlq", {
+                "event_id": row.event_id or "",
+                "event_type": row.event_type or "",
+                "reason": row.validation_error or "schema_validation_failed",
+                "raw_json": row.raw_json or "",
+            })
+        pipe.incrby("qc:metrics:stream_validation_failures", invalid_count)
+        pipe.execute()
+        dlq.close()
+
+    batch_df = batch_df.filter(F.col("is_valid")).drop(
+        "is_valid", "validation_error", "raw_json"
+    )
+    if batch_df.rdd.isEmpty():
+        return
+
     latest_event_time = batch_df.agg(
         F.max("event_time").alias("latest_event_time")
     ).first()["latest_event_time"]
@@ -219,7 +243,31 @@ def main():
         .withColumn("items", F.when(F.col("items").isNotNull(), F.col("items")).otherwise(
             F.when(F.col("sku_id").isNotNull(), F.array(F.struct(F.col("sku_id"),
                 F.coalesce(F.get_json_object("raw_json", "$.payload.quantity").cast("int"), F.lit(1)).alias("quantity")))).otherwise(F.from_json(F.lit("[]"), ITEMS_SCHEMA))))
-        .filter(F.col("event_id").isNotNull() & F.col("event_time").isNotNull())
+        .withColumn("topic_contract_valid",
+            F.when(F.col("topic") == "order_event",
+                (F.col("event_type") == "order_placed")
+                & F.col("order_id").isNotNull()
+                & F.col("store_id").isNotNull()
+                & (F.size("items") > 0))
+            .when(F.col("topic") == "order_status",
+                (F.col("event_type") == "order_status_changed")
+                & F.col("order_id").isNotNull()
+                & F.col("status").isNotNull())
+            .when(F.col("topic") == "inventory_event",
+                (F.col("event_type") == "inventory_adjustment")
+                & F.col("store_id").isNotNull()
+                & F.col("sku_id").isNotNull())
+            .otherwise(F.lit(False)))
+        .withColumn("is_valid",
+            F.col("event_id").isNotNull()
+            & F.col("event_time").isNotNull()
+            & F.col("topic_contract_valid"))
+        .withColumn("validation_error",
+            F.when(F.col("event_id").isNull(), F.lit("missing_event_id"))
+            .when(F.col("event_time").isNull(), F.lit("missing_or_invalid_event_time"))
+            .when(~F.col("topic_contract_valid"), F.lit("topic_contract_validation_failed"))
+            .otherwise(F.lit(None).cast("string")))
+        .drop("topic_contract_valid")
         .withWatermark("event_time", "15 minutes")
         .dropDuplicates(["event_id"]))
 
