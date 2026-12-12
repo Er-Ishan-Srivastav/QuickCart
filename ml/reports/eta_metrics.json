@@ -1,0 +1,22 @@
+{
+  "note": "Metrics are on SYNTHETIC holdout labels, not real-world delivery accuracy.",
+  "mean_baseline": {
+    "MAE_min": 6.429,
+    "RMSE_min": 8.493
+  },
+  "fallback_formula": {
+    "MAE_min": 2.348,
+    "RMSE_min": 3.255
+  },
+  "linear_regression": {
+    "MAE_min": 2.314,
+    "RMSE_min": 3.229
+  },
+  "hist_gradient_boosting": {
+    "MAE_min": 2.023,
+    "RMSE_min": 2.689
+  },
+  "n_train": 48000,
+  "n_holdout": 12000,
+  "label_mean_min": 24.62
+}

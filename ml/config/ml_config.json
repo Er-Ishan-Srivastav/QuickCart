@@ -1,0 +1,12 @@
+{
+  "seed": 20261212,
+  "eta": {"n_samples": 60000, "holdout_fraction": 0.2, "max_iter": 300},
+  "demand": {
+    "min_origin_hour": 168,
+    "train_last_day_exclusive": 38,
+    "val_last_day_exclusive": 44,
+    "eval_last_day_exclusive": 50,
+    "n_train": 1200000, "n_val": 200000, "n_test": 400000,
+    "max_iter": 250, "learning_rate": 0.08, "max_leaf_nodes": 63
+  }
+}

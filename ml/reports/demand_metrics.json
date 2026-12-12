@@ -1,0 +1,85 @@
+{
+  "model_version": "demand-hgb-poisson-1.0.0",
+  "features": [
+    "hour",
+    "dow",
+    "weekend_flag",
+    "precpt",
+    "rain_flag",
+    "avg_temperature",
+    "festival_flag",
+    "holiday_flag",
+    "activity_flag",
+    "discount",
+    "max_on_hand",
+    "safety_stock",
+    "lag_1h",
+    "last_4h",
+    "last_24h",
+    "same_window_1d",
+    "same_window_7d_mean",
+    "avg_4h_7d",
+    "stockout_hours_last_4h",
+    "stockout_hours_last_24h",
+    "stockout_window_1d"
+  ],
+  "horizon_minutes": 240,
+  "target": "observed units sold in next 4 hours (stockout-censored)",
+  "split_days": [
+    38,
+    44,
+    50
+  ],
+  "metrics": {
+    "val": {
+      "model": {
+        "MAE": 0.24111,
+        "RMSE": 0.45337,
+        "WAPE": 1.2372,
+        "bias_pred_over_actual": 0.9859,
+        "n": 200000
+      },
+      "moving_average_7d": {
+        "MAE": 0.2452,
+        "RMSE": 0.48511,
+        "WAPE": 1.2582,
+        "bias_pred_over_actual": 0.9595,
+        "n": 200000
+      },
+      "naive_same_window_yesterday": {
+        "MAE": 0.27013,
+        "RMSE": 0.64183,
+        "WAPE": 1.3861,
+        "bias_pred_over_actual": 0.9851,
+        "n": 200000
+      },
+      "pairs_covered": 23994,
+      "pairs_total": 24000
+    },
+    "test": {
+      "model": {
+        "MAE": 0.22932,
+        "RMSE": 0.43426,
+        "WAPE": 1.27,
+        "bias_pred_over_actual": 0.9765,
+        "n": 400000
+      },
+      "moving_average_7d": {
+        "MAE": 0.23888,
+        "RMSE": 0.46695,
+        "WAPE": 1.323,
+        "bias_pred_over_actual": 1.0533,
+        "n": 400000
+      },
+      "naive_same_window_yesterday": {
+        "MAE": 0.2558,
+        "RMSE": 0.61727,
+        "WAPE": 1.4167,
+        "bias_pred_over_actual": 0.9991,
+        "n": 400000
+      },
+      "pairs_covered": 24000,
+      "pairs_total": 24000
+    }
+  }
+}
