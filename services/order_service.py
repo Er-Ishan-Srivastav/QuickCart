@@ -120,6 +120,7 @@ class OrderService:
             if result[0]:
                 self.r.lpush("qc:metrics:ai_scoring_ms", eta["scoring_latency_ms"])
                 self.r.ltrim("qc:metrics:ai_scoring_ms", 0, 499)
+                self.r.incr("qc:telemetry:ai_scored_total")
                 for line in items:
                     stock=self.inventory.get_stock(store["store_id"],line["sku_id"])
                     if stock and stock["available"] == 0:
