@@ -208,7 +208,7 @@ services:
 
   spark-batch:
     build: {context: .., dockerfile: infra/Dockerfile.spark}
-    command: ["sh", "-c", "spark-submit batch/build_gold.py && spark-submit batch/build_live_gold.py"]
+    command: ["sh", "-c", "spark-submit batch/build_bronze.py && spark-submit batch/build_gold.py && spark-submit batch/build_live_gold.py"]
     environment:
       DATASET_DIR: /app/data/raw/quickcart_freshretailnet_reference_dataset
       DATA_LAKE_DIR: /app/data/lake
