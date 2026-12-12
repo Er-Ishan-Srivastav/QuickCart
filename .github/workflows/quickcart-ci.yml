@@ -25,6 +25,8 @@ jobs:
       - name: Compile project modules
         run: python -m compileall -q api batch services simulator streaming ml
       - name: Run unit tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: pytest -q
 
   frontend-build:
