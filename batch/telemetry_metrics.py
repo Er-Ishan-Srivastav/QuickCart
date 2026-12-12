@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def update_batch_metrics(data_lake_dir, section, metrics):
-    if section not in {"historical", "live"}:
+    if section not in {"bronze", "historical", "live"}:
         raise ValueError("section must be 'historical' or 'live'")
 
     path = Path(data_lake_dir) / "gold" / "_quickcart_batch_metrics.json"
