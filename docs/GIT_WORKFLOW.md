@@ -6,6 +6,8 @@
 - `develop`: shared integration branch; it must remain runnable.
 - Feature branches are short-lived and owned by one person.
 
+The starter repository has `main`, `develop`, and one empty feature branch per owner pre-created. Check out your assigned branch after cloning.
+
 Recommended branches:
 
 | Owner | Branch |
@@ -21,10 +23,11 @@ Recommended branches:
 
 1. Create an empty GitHub repository named `QuickCart-Team5` (do not initialise it with a README if this local starter already has one).
 2. Add the five teammates as collaborators with **Write** access. Keep repository administration with the team lead.
-3. Push this initial repository and create `develop` from `main`.
-4. Create a GitHub Project board with columns: `Backlog`, `Ready`, `In Progress`, `Review`, `Blocked`, `Done`.
-5. Add labels: `platform`, `streaming`, `batch`, `ml`, `frontend`, `qa`, `integration`, `blocker`, `p0`, `p1`.
-6. Share the repository URL and confirm every member can clone, create a branch and push.
+3. Push all initial branches using the command below. `main` and `develop` are already initialized locally.
+4. Protect `main` so changes go through a PR; keep Ishan as the release integrator.
+5. Create a GitHub Project board with columns: `Backlog`, `Ready`, `In Progress`, `Review`, `Blocked`, `Done`.
+6. Add labels: `platform`, `streaming`, `batch`, `ml`, `frontend`, `qa`, `integration`, `blocker`, `p0`, `p1`.
+7. Share the repository URL and confirm every member can clone, create a branch and push.
 
 ## Initial push (Ishan)
 
@@ -32,9 +35,7 @@ After creating the empty GitHub repository, run from the project root:
 
 ```bash
 git remote add origin https://github.com/<OWNER>/QuickCart-Team5.git
-git push -u origin main
-git switch -c develop
-git push -u origin develop
+git push -u origin --all
 ```
 
 Replace `<OWNER>` with the GitHub account or organisation that owns the repository.
@@ -44,8 +45,9 @@ Replace `<OWNER>` with the GitHub account or organisation that owns the reposito
 ```bash
 git clone https://github.com/<OWNER>/QuickCart-Team5.git
 cd QuickCart-Team5
-git switch develop
-git pull --ff-only origin develop
+git fetch origin
+# Check out the branch assigned to you from the ownership table below.
+git switch --track origin/feature/<your-owner>-<module>
 ```
 
 ## Daily/continuous work loop
