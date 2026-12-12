@@ -34,7 +34,14 @@ def main():
     try:
         while True:
             started = time.monotonic()
-            metrics = collector.collect()
+            try:
+                metrics = collector.collect()
+            except Exception as exc:
+                print(f"Saarthi metric collection failed: {type(exc).__name__}", flush=True)
+                remaining = interval - (time.monotonic() - started)
+                if remaining > 0:
+                    time.sleep(remaining)
+                continue
             payload = {
                 "action": "hack_beacon",
                 "hack": settings.saarthi_hack,
