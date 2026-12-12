@@ -1,7 +1,7 @@
 # Demand data dictionary
 Source: `historical_store_sku_daily_clean.csv` (24,000 store-SKU pairs x 60 days, synthetic). The panel already carries 24-value hourly sales (`hours_sale`) and hourly stock-status (`hours_stock_status`, 1 = out of stock) vectors, so **no synthetic hourly disaggregation was needed**; the hourly vectors are used directly.
 
-**Target:** units sold in the next 240 min (4 hourly buckets from the forecast hour). It is *observed* sales, so it is censored by stockouts (hours with stock status 1 sell 0).
+**Target:** estimated uncensored units in the next 240 min = observed hourly sales + the day's `stockout_lost_units` spread evenly over that day's out-of-stock hours (synthetic recovery; observed sales alone are censored). Evaluation is reported against both the recovered and the observed target.
 
 | Feature | Meaning (all use only hours < forecast hour, except day-level context) |
 |---|---|

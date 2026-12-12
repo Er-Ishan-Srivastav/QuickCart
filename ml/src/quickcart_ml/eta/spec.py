@@ -1,6 +1,8 @@
 """ETA feature spec, validation, haversine helper, deterministic fallback formula."""
 from __future__ import annotations
 import math
+import numbers
+import numpy as np
 
 # name: (min, max, unit, description)
 ETA_SPEC = {
@@ -9,7 +11,7 @@ ETA_SPEC = {
     "distinct_items": (1, 50, "count", "Distinct SKUs in the basket"),
     "total_quantity": (1, 200, "units", "Total units in the basket"),
     "store_active_orders": (0, 100, "count", "Orders currently being picked/packed at the store"),
-    "rainfall_mm": (0.0, 150.0, "mm/day", "Rainfall (daily mm or scenario value)"),
+    "rainfall_mm": (0.0, 100.0, "mm/h", "CURRENT rainfall intensity in mm per hour (0 = dry; ~4 light, ~12 heavy, 25+ extreme). Key name kept for contract stability."),
     "order_hour": (0, 23, "hour", "Hour of day order placed (0-23)"),
     "day_of_week": (0, 6, "index", "Monday=0 ... Sunday=6"),
     "pick_complexity": (1.0, 5.0, "score", "Picking/packing complexity 1 (easy) - 5 (hard)"),
@@ -27,8 +29,9 @@ def validate_features(features: dict) -> dict:
     clean = {}
     for k, (lo, hi, unit, _) in ETA_SPEC.items():
         v = features[k]
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        if isinstance(v, (bool, np.bool_)) or not isinstance(v, (numbers.Real, np.integer, np.floating)) or not math.isfinite(float(v)):
             raise ValueError(f"{k} must be a finite number, got {v!r}")
+        v = float(v)
         if not lo <= v <= hi:
             raise ValueError(f"{k}={v} outside allowed range [{lo}, {hi}] {unit}")
         clean[k] = float(v)
@@ -44,6 +47,6 @@ def haversine_km(lat1, lon1, lat2, lon2) -> float:
 
 def fallback_eta(f: dict) -> float:
     """Deterministic simple formula used if the trained model cannot load."""
-    prep = 3 + 0.4 * f["distinct_items"] + 0.1 * f["total_quantity"] + 0.25 * f["store_active_orders"]
-    travel = 3.0 * (f["distance_store_to_customer_km"] + f["rider_to_store_km"])
-    return (prep + travel) * (1 + 0.01 * min(f["rainfall_mm"], 30)) + 2
+    prep = 1 + 0.25 * f["distinct_items"] + 0.04 * f["total_quantity"] + 0.1 * f["store_active_orders"]
+    travel = 2.6 * (f["distance_store_to_customer_km"] + f["rider_to_store_km"])
+    return (prep + travel) * (1 + 0.012 * min(f["rainfall_mm"], 30)) + 1

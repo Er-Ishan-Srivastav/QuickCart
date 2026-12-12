@@ -1,5 +1,5 @@
 {
-  "model_version": "demand-hgb-poisson-1.0.0",
+  "model_version": "demand-hgb-poisson-1.2.0",
   "features": [
     "hour",
     "dow",
@@ -24,7 +24,8 @@
     "stockout_window_1d"
   ],
   "horizon_minutes": 240,
-  "target": "observed units sold in next 4 hours (stockout-censored)",
+  "sklearn_version": "1.10.0",
+  "target": "stockout-recovered units in next 4 hours (observed sales + lost units spread over out-of-stock hours; synthetic recovery)",
   "split_days": [
     38,
     44,
@@ -32,54 +33,148 @@
   ],
   "metrics": {
     "val": {
-      "model": {
-        "MAE": 0.24111,
-        "RMSE": 0.45337,
-        "WAPE": 1.2372,
-        "bias_pred_over_actual": 0.9859,
-        "n": 200000
+      "vs_recovered_demand": {
+        "model": {
+          "MAE": 0.34189,
+          "RMSE": 0.54306,
+          "PoissonDeviance": 0.65695,
+          "WAPE": 1.1516,
+          "bias_pred_over_actual": 0.9807,
+          "n": 200000
+        },
+        "zero_forecast": {
+          "MAE": 0.29687,
+          "RMSE": 0.70422,
+          "PoissonDeviance": 7.82524,
+          "WAPE": 1.0,
+          "bias_pred_over_actual": 0.0,
+          "n": 200000
+        },
+        "moving_average_7d": {
+          "MAE": 0.33745,
+          "RMSE": 0.57612,
+          "PoissonDeviance": 1.58039,
+          "WAPE": 1.1367,
+          "bias_pred_over_actual": 0.8901,
+          "n": 200000
+        },
+        "naive_same_window_yesterday": {
+          "MAE": 0.38337,
+          "RMSE": 0.76598,
+          "PoissonDeviance": 4.99344,
+          "WAPE": 1.2914,
+          "bias_pred_over_actual": 0.9235,
+          "n": 200000
+        }
       },
-      "moving_average_7d": {
-        "MAE": 0.2452,
-        "RMSE": 0.48511,
-        "WAPE": 1.2582,
-        "bias_pred_over_actual": 0.9595,
-        "n": 200000
-      },
-      "naive_same_window_yesterday": {
-        "MAE": 0.27013,
-        "RMSE": 0.64183,
-        "WAPE": 1.3861,
-        "bias_pred_over_actual": 0.9851,
-        "n": 200000
+      "vs_observed_sales": {
+        "model": {
+          "MAE": 0.34444,
+          "RMSE": 0.5459,
+          "PoissonDeviance": 0.67094,
+          "WAPE": 1.2557,
+          "bias_pred_over_actual": 1.0614,
+          "n": 200000
+        },
+        "zero_forecast": {
+          "MAE": 0.27431,
+          "RMSE": 0.68536,
+          "PoissonDeviance": 7.25125,
+          "WAPE": 1.0,
+          "bias_pred_over_actual": 0.0,
+          "n": 200000
+        },
+        "moving_average_7d": {
+          "MAE": 0.33688,
+          "RMSE": 0.57694,
+          "PoissonDeviance": 1.51517,
+          "WAPE": 1.2281,
+          "bias_pred_over_actual": 0.9633,
+          "n": 200000
+        }
       },
       "pairs_covered": 23994,
       "pairs_total": 24000
     },
     "test": {
-      "model": {
-        "MAE": 0.22932,
-        "RMSE": 0.43426,
-        "WAPE": 1.27,
-        "bias_pred_over_actual": 0.9765,
-        "n": 400000
+      "vs_recovered_demand": {
+        "model": {
+          "MAE": 0.32737,
+          "RMSE": 0.52216,
+          "PoissonDeviance": 0.63666,
+          "WAPE": 1.1841,
+          "bias_pred_over_actual": 0.9782,
+          "n": 400000
+        },
+        "zero_forecast": {
+          "MAE": 0.27648,
+          "RMSE": 0.66906,
+          "PoissonDeviance": 7.27342,
+          "WAPE": 1.0,
+          "bias_pred_over_actual": 0.0,
+          "n": 400000
+        },
+        "moving_average_7d": {
+          "MAE": 0.32751,
+          "RMSE": 0.55343,
+          "PoissonDeviance": 1.45742,
+          "WAPE": 1.1846,
+          "bias_pred_over_actual": 0.9742,
+          "n": 400000
+        },
+        "naive_same_window_yesterday": {
+          "MAE": 0.36297,
+          "RMSE": 0.73385,
+          "PoissonDeviance": 4.71015,
+          "WAPE": 1.3128,
+          "bias_pred_over_actual": 0.9349,
+          "n": 400000
+        }
       },
-      "moving_average_7d": {
-        "MAE": 0.23888,
-        "RMSE": 0.46695,
-        "WAPE": 1.323,
-        "bias_pred_over_actual": 1.0533,
-        "n": 400000
-      },
-      "naive_same_window_yesterday": {
-        "MAE": 0.2558,
-        "RMSE": 0.61727,
-        "WAPE": 1.4167,
-        "bias_pred_over_actual": 0.9991,
-        "n": 400000
+      "vs_observed_sales": {
+        "model": {
+          "MAE": 0.32969,
+          "RMSE": 0.52455,
+          "PoissonDeviance": 0.64895,
+          "WAPE": 1.2893,
+          "bias_pred_over_actual": 1.0577,
+          "n": 400000
+        },
+        "zero_forecast": {
+          "MAE": 0.25571,
+          "RMSE": 0.65191,
+          "PoissonDeviance": 6.74766,
+          "WAPE": 1.0,
+          "bias_pred_over_actual": 0.0,
+          "n": 400000
+        },
+        "moving_average_7d": {
+          "MAE": 0.32838,
+          "RMSE": 0.55633,
+          "PoissonDeviance": 1.40002,
+          "WAPE": 1.2842,
+          "bias_pred_over_actual": 1.0534,
+          "n": 400000
+        }
       },
       "pairs_covered": 24000,
       "pairs_total": 24000
+    },
+    "test_store_x_subcategory_x_4h_window": {
+      "groups": 16800,
+      "mean_units_per_group": 9.378,
+      "model": {
+        "WAPE_vs_recovered": 0.246,
+        "WAPE_vs_observed": 0.2713
+      },
+      "moving_average_7d": {
+        "WAPE_vs_recovered": 0.258,
+        "WAPE_vs_observed": 0.2783
+      },
+      "zero_forecast": {
+        "WAPE_vs_recovered": 1.0,
+        "WAPE_vs_observed": 1.0
+      }
     }
   }
 }

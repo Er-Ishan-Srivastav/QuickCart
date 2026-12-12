@@ -1,36 +1,36 @@
 category,subcategory,rain,dry,rain_uplift_ratio,n_rain_days,n_dry_days
-Snacks & Beverages,Soft Drinks,2.2539,2.0962,1.075,5,55
-Fruits & Vegetables,Fresh Fruits,2.3079,2.1957,1.051,5,55
-Dairy & Bakery,Curd & Paneer,2.6638,2.5394,1.049,5,55
-Snacks & Beverages,Juices & Water,2.4082,2.2985,1.048,5,55
-Dairy & Bakery,Milk & Cream,2.8255,2.7072,1.044,5,55
-Fruits & Vegetables,Leafy Greens,2.7593,2.6539,1.04,5,55
-Fruits & Vegetables,Fresh Vegetables,2.5154,2.4285,1.036,5,55
-Dairy & Bakery,Bread & Bakery,2.9179,2.8184,1.035,5,55
-Snacks & Beverages,Tea & Coffee,2.77,2.6925,1.029,5,55
-Snacks & Beverages,Biscuits & Chocolates,2.5113,2.4497,1.025,5,55
-Snacks & Beverages,Packaged Snacks,2.1108,2.0661,1.022,5,55
-Personal Care,Oral Care,0.6534,0.6461,1.011,5,55
-Staples,Edible Oils,1.0125,1.0096,1.003,5,55
-Frozen Foods,Frozen Vegetables,0.4732,0.4771,0.992,5,55
-Staples,Flour & Atta,1.1708,1.1851,0.988,5,55
-Personal Care,Hair Care,0.5435,0.5522,0.984,5,55
-Household,Laundry,0.4659,0.4745,0.982,5,55
-Baby & Pet,Baby Care,0.3627,0.3694,0.982,5,55
-Meat & Seafood,Poultry,0.5963,0.6132,0.973,5,55
-Household,Kitchen Utility,0.5462,0.5617,0.972,5,55
-Staples,Spices,1.2627,1.3007,0.971,5,55
-Meat & Seafood,Eggs,0.4633,0.4776,0.97,5,55
-Staples,Rice & Grains,0.9765,1.0145,0.963,5,55
-Baby & Pet,Pet Food & Care,0.316,0.3291,0.96,5,55
-Baby & Pet,Baby Food,0.2626,0.2734,0.96,5,55
-Personal Care,Bath & Hygiene,0.5232,0.5457,0.959,5,55
-Frozen Foods,Frozen Desserts,0.5659,0.5902,0.959,5,55
-Household,Home Cleaning,0.5037,0.5276,0.955,5,55
-Meat & Seafood,Fish & Seafood,0.4973,0.5246,0.948,5,55
-Health & Wellness,Healthy Foods,0.2422,0.2568,0.943,5,55
-Staples,Pulses,1.0086,1.0714,0.941,5,55
-Health & Wellness,First Aid,0.2486,0.2666,0.933,5,55
-Personal Care,Skin Care,0.6108,0.6621,0.923,5,55
-Frozen Foods,Frozen Snacks,0.4163,0.4515,0.922,5,55
-Health & Wellness,Wellness & Nutrition,0.2556,0.2799,0.913,5,55
+Snacks & Beverages,Soft Drinks,2.2539,2.1159,1.065,5,45
+Fruits & Vegetables,Fresh Fruits,2.3079,2.2048,1.047,5,45
+Dairy & Bakery,Curd & Paneer,2.6638,2.548,1.045,5,45
+Dairy & Bakery,Milk & Cream,2.8255,2.7194,1.039,5,45
+Snacks & Beverages,Juices & Water,2.4082,2.321,1.038,5,45
+Fruits & Vegetables,Leafy Greens,2.7593,2.6678,1.034,5,45
+Fruits & Vegetables,Fresh Vegetables,2.5154,2.4366,1.032,5,45
+Dairy & Bakery,Bread & Bakery,2.9179,2.8314,1.031,5,45
+Snacks & Beverages,Tea & Coffee,2.77,2.7231,1.017,5,45
+Snacks & Beverages,Biscuits & Chocolates,2.5113,2.4773,1.014,5,45
+Snacks & Beverages,Packaged Snacks,2.1108,2.0873,1.011,5,45
+Personal Care,Oral Care,0.6534,0.6504,1.005,5,45
+Staples,Edible Oils,1.0125,1.0215,0.991,5,45
+Household,Laundry,0.4659,0.4745,0.982,5,45
+Staples,Flour & Atta,1.1708,1.1961,0.979,5,45
+Personal Care,Hair Care,0.5435,0.5557,0.978,5,45
+Frozen Foods,Frozen Vegetables,0.4732,0.4842,0.977,5,45
+Baby & Pet,Baby Care,0.3627,0.3731,0.972,5,45
+Meat & Seafood,Poultry,0.5963,0.6154,0.969,5,45
+Meat & Seafood,Eggs,0.4633,0.4782,0.969,5,45
+Household,Kitchen Utility,0.5462,0.5647,0.967,5,45
+Staples,Spices,1.2627,1.3106,0.963,5,45
+Baby & Pet,Pet Food & Care,0.316,0.3309,0.955,5,45
+Personal Care,Bath & Hygiene,0.5232,0.548,0.955,5,45
+Staples,Rice & Grains,0.9765,1.0253,0.952,5,45
+Baby & Pet,Baby Food,0.2626,0.2762,0.951,5,45
+Household,Home Cleaning,0.5037,0.5303,0.95,5,45
+Frozen Foods,Frozen Desserts,0.5659,0.5974,0.947,5,45
+Meat & Seafood,Fish & Seafood,0.4973,0.5284,0.941,5,45
+Staples,Pulses,1.0086,1.0787,0.935,5,45
+Health & Wellness,Healthy Foods,0.2422,0.2593,0.934,5,45
+Health & Wellness,First Aid,0.2486,0.2676,0.929,5,45
+Frozen Foods,Frozen Snacks,0.4163,0.4533,0.918,5,45
+Personal Care,Skin Care,0.6108,0.6689,0.913,5,45
+Health & Wellness,Wellness & Nutrition,0.2556,0.2813,0.909,5,45

@@ -1,19 +1,19 @@
 {
   "request": {
-    "distance_store_to_customer_km": 3.2,
-    "rider_to_store_km": 1.1,
-    "distinct_items": 6,
-    "total_quantity": 9,
-    "store_active_orders": 7,
-    "rainfall_mm": 12,
-    "order_hour": 19,
+    "distance_store_to_customer_km": 1.4,
+    "rider_to_store_km": 0.6,
+    "distinct_items": 4,
+    "total_quantity": 6,
+    "store_active_orders": 3,
+    "rainfall_mm": 0,
+    "order_hour": 13,
     "day_of_week": 4,
-    "pick_complexity": 2.5
+    "pick_complexity": 2.0
   },
   "response": {
-    "predicted_delivery_minutes": 30.71,
+    "predicted_delivery_minutes": 9.09,
     "model_version": "eta-hgb-1.0.0-synthetic",
-    "scoring_latency_ms": 170.213,
+    "scoring_latency_ms": 18.131,
     "used_fallback": false
   }
 }

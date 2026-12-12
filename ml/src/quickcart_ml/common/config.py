@@ -8,6 +8,7 @@ REPO_ROOT = ML_ROOT.parent
 ARTIFACT_DIR = Path(os.environ.get("QUICKCART_ML_ARTIFACTS", ML_ROOT / "artifacts"))
 REPORT_DIR = ML_ROOT / "reports"
 SEED = 20261212
+LOCAL_TZ = "Asia/Kolkata"   # history timestamps are local store time; tz-aware inputs (e.g. UTC 'Z') are converted to this
 HORIZON_HOURS = 4
 HORIZON_MINUTES = 240
 

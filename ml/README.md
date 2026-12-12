@@ -16,8 +16,10 @@ The loader reads `historical_store_sku_daily_clean.csv` (or `.csv.gz`), `dark_st
 ## Run
 ```bash
 python -m quickcart_ml.cli train-all        # trains ETA + demand, writes ml/artifacts/ and ml/reports/ (~1 min)
-python -m quickcart_ml.cli sample           # sample ETA response + forecast + restock + rain what-if
-# or individually: train-eta | build-history | train-demand
+python -m quickcart_ml.cli sample           # sample ETA response + forecast + restock
+python -m quickcart_ml.cli rain-demo        # before/after rain story (restock + ETA) for the presentation
+python -m quickcart_ml.cli bench-eta        # ETA latency p50/p95/p99
+# or individually: train-eta | build-history | train-demand (add --rebuild-history to train-all after data changes)
 ```
 ## Test (unittest - runs with or without pytest)
 ```bash

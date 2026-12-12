@@ -1,6 +1,6 @@
-forecast_time,store_id,sku_id,horizon_minutes,predicted_units,model_version,available_stock,safety_stock,recommended_restock_qty
-2026-12-11 18:00:00,DS011,SKU0461,240,0.5156,demand-hgb-poisson-1.0.0,0.0,2.0,3
-2026-12-11 18:00:00,DS001,SKU1418,240,0.1143,demand-hgb-poisson-1.0.0,1.0,1.0,1
-2026-12-11 18:00:00,DS016,SKU0217,240,0.0845,demand-hgb-poisson-1.0.0,2.0,1.0,0
-2026-12-11 18:00:00,DS020,SKU0020,240,0.1086,demand-hgb-poisson-1.0.0,5.0,1.0,0
-2026-12-11 18:00:00,DS010,SKU0926,240,0.0845,demand-hgb-poisson-1.0.0,0.0,1.0,2
+store_id,sku_id,available_stock,predicted_units_4h,safety_stock,recommended_restock_qty
+DS011,SKU0461,0.0,0.5687,2.0,3
+DS001,SKU1418,1.0,0.1235,1.0,0
+DS016,SKU0217,2.0,0.1004,1.0,0
+DS020,SKU0020,5.0,0.1255,1.0,0
+DS010,SKU0926,0.0,0.1004,1.0,1

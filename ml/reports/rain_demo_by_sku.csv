@@ -1,0 +1,1201 @@
+sku_id,units_dry,units_rain,restock_dry,restock_rain,multiplier,category,subcategory
+SKU0001,0.8096,0.9036,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0002,0.683,0.95,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0003,0.2319,0.2319,0,0,1.0,Staples,Spices
+SKU0004,0.2184,0.1761,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0005,0.2056,0.2124,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0006,0.2706,0.2797,0,0,1.0,Household,Kitchen Utility
+SKU0007,0.1787,0.1867,0,0,1.0,Meat & Seafood,Eggs
+SKU0009,0.2043,0.2112,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0010,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0012,2.1662,2.8468,1,2,1.2,Dairy & Bakery,Milk & Cream
+SKU0015,0.4814,0.5295,0,1,1.0,Personal Care,Skin Care
+SKU0018,0.0498,0.0649,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0022,0.304,0.6364,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0023,0.2768,0.2675,1,1,1.0,Staples,Spices
+SKU0026,0.1086,0.1093,1,1,1.0,Household,Laundry
+SKU0028,0.3971,0.5585,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0030,0.1239,0.1235,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0032,0.5367,0.6901,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0035,0.2223,0.2269,0,0,1.0,Personal Care,Oral Care
+SKU0037,0.2029,0.2034,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0038,0.0991,0.0686,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0041,0.9691,1.0385,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0044,0.5154,0.419,1,0,0.8,Snacks & Beverages,Juices & Water
+SKU0045,0.4416,0.4882,0,0,1.0,Personal Care,Oral Care
+SKU0046,0.0711,0.0715,1,1,1.0,Household,Laundry
+SKU0047,0.0861,0.0863,0,0,1.0,Meat & Seafood,Poultry
+SKU0053,0.7043,0.8081,1,1,1.0,Staples,Spices
+SKU0054,0.9201,2.1724,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0055,0.0708,0.0709,0,0,1.0,Personal Care,Oral Care
+SKU0056,0.0881,0.0884,0,0,1.0,Household,Home Cleaning
+SKU0057,0.2981,0.3188,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0059,0.0924,0.0929,0,0,1.0,Baby & Pet,Baby Care
+SKU0062,1.1187,1.5013,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0065,0.2105,0.2119,1,1,1.0,Personal Care,Hair Care
+SKU0066,0.0454,0.0461,1,1,1.0,Household,Kitchen Utility
+SKU0068,0.2113,0.2118,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0069,0.1279,0.1295,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0072,0.3702,0.3759,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0074,0.7954,0.6277,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU0077,0.2769,0.2778,0,0,1.0,Meat & Seafood,Poultry
+SKU0082,0.0722,0.1446,1,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0083,0.1062,0.1069,0,0,1.0,Staples,Edible Oils
+SKU0085,0.1986,0.1959,1,1,1.0,Personal Care,Bath & Hygiene
+SKU0086,0.3855,0.4,0,0,1.0,Household,Kitchen Utility
+SKU0087,0.1316,0.1321,1,1,1.0,Meat & Seafood,Eggs
+SKU0089,0.1304,0.1314,1,1,1.0,Baby & Pet,Baby Care
+SKU0091,1.2455,1.398,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0092,1.1418,1.5353,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0093,1.6164,1.7591,0,0,1.0,Staples,Spices
+SKU0097,0.065,0.0653,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU0098,0.1632,0.2127,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0100,0.1836,0.1867,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0101,1.017,1.175,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0102,0.395,0.8708,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0104,0.563,0.4976,1,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0105,0.1993,0.1982,1,1,1.0,Personal Care,Skin Care
+SKU0107,0.1925,0.1955,0,0,1.0,Meat & Seafood,Poultry
+SKU0109,0.3707,0.3768,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0110,0.0785,0.0786,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0111,0.5795,0.6371,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0112,0.9055,1.9382,1,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU0113,0.5128,0.5485,0,0,1.0,Staples,Edible Oils
+SKU0115,0.4252,0.4467,0,0,1.0,Personal Care,Oral Care
+SKU0116,0.2258,0.2267,0,0,1.0,Household,Laundry
+SKU0117,0.631,0.7024,1,1,1.0,Meat & Seafood,Poultry
+SKU0118,0.1244,0.1602,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0119,0.1527,0.1542,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0120,0.0862,0.0864,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0121,0.8214,0.9451,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0122,0.9766,1.2047,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0123,0.4486,0.4816,0,0,1.0,Staples,Spices
+SKU0124,0.1302,0.263,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU0126,0.5688,0.6026,1,1,1.0,Household,Home Cleaning
+SKU0127,0.066,0.0669,0,0,1.0,Meat & Seafood,Eggs
+SKU0128,0.3243,0.2309,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0130,0.1006,0.1012,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0133,0.2106,0.2112,0,0,1.0,Staples,Pulses
+SKU0135,0.1956,0.1971,1,1,1.0,Personal Care,Skin Care
+SKU0136,0.425,0.462,0,0,1.0,Household,Home Cleaning
+SKU0137,0.1336,0.1426,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0139,0.1492,0.1506,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0140,0.2354,0.2442,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0141,0.7784,0.9533,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0142,0.4926,0.6724,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0144,0.2942,0.2358,1,1,0.8,Snacks & Beverages,Soft Drinks
+SKU0145,0.1007,0.1013,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0147,0.0692,0.0692,1,1,1.0,Meat & Seafood,Eggs
+SKU0148,0.1056,0.1383,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0149,0.1597,0.1628,0,0,1.0,Baby & Pet,Baby Care
+SKU0151,0.5144,0.5637,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0152,0.7615,0.8213,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU0154,0.3056,0.2774,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0155,0.1302,0.1258,0,0,1.0,Personal Care,Oral Care
+SKU0156,0.1018,0.101,1,1,1.0,Household,Home Cleaning
+SKU0158,0.0431,0.0435,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU0160,0.1096,0.1114,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0161,0.514,0.5734,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0163,0.2101,0.2094,0,0,1.0,Staples,Edible Oils
+SKU0166,0.0452,0.0456,1,1,1.0,Household,Kitchen Utility
+SKU0167,0.2,0.2043,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0169,0.1257,0.1272,0,0,1.0,Baby & Pet,Baby Food
+SKU0170,0.1692,0.1723,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0171,0.9552,1.1103,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0172,0.3579,0.7302,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0177,0.1424,0.1462,0,0,1.0,Meat & Seafood,Poultry
+SKU0178,0.0714,0.0932,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0181,0.5139,0.5634,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0182,0.2475,0.26,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0183,0.6399,0.7328,0,0,1.0,Staples,Rice & Grains
+SKU0186,0.2666,0.2828,0,0,1.0,Household,Home Cleaning
+SKU0188,0.1324,0.0937,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0189,0.1756,0.1784,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0190,0.0721,0.0721,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0191,0.7877,0.9116,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0193,0.4255,0.4496,0,0,1.0,Staples,Flour & Atta
+SKU0194,0.5233,1.2842,1,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU0195,0.1324,0.1328,1,1,1.0,Personal Care,Bath & Hygiene
+SKU0196,0.0722,0.0723,1,1,1.0,Household,Kitchen Utility
+SKU0198,0.0966,0.1262,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0199,0.0498,0.0499,1,1,1.0,Baby & Pet,Baby Care
+SKU0200,0.0892,0.0897,1,1,1.0,Health & Wellness,First Aid
+SKU0204,0.9479,1.528,1,2,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0209,0.2007,0.1958,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0210,0.1479,0.1434,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0211,0.4618,0.4832,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0212,0.7683,1.0744,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0214,0.131,0.1011,1,1,0.8,Snacks & Beverages,Soft Drinks
+SKU0217,0.1725,0.1745,0,0,1.0,Meat & Seafood,Eggs
+SKU0219,0.1006,0.1012,0,0,1.0,Baby & Pet,Baby Care
+SKU0220,0.0408,0.0434,1,1,1.0,Health & Wellness,First Aid
+SKU0221,1.4412,1.5822,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0222,1.121,1.5752,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0224,0.1843,0.149,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0227,0.1299,0.1309,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU0230,0.0722,0.0723,1,1,1.0,Health & Wellness,First Aid
+SKU0232,0.8178,1.8106,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0233,0.1036,0.1038,0,0,1.0,Staples,Rice & Grains
+SKU0234,0.914,0.8078,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0235,0.1242,0.1239,0,0,1.0,Personal Care,Skin Care
+SKU0238,0.178,0.1252,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0239,0.0431,0.0435,1,1,1.0,Baby & Pet,Baby Care
+SKU0240,0.089,0.0891,1,1,1.0,Health & Wellness,First Aid
+SKU0244,0.5113,1.0366,1,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0245,0.0722,0.0723,1,1,1.0,Personal Care,Hair Care
+SKU0247,0.1241,0.1251,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0248,0.4043,0.5561,0,1,1.3,Frozen Foods,Frozen Snacks
+SKU0250,0.1708,0.1735,0,0,1.0,Health & Wellness,First Aid
+SKU0252,0.4055,0.4406,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0253,0.3113,0.3165,0,0,1.0,Staples,Spices
+SKU0255,0.0862,0.0864,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0256,0.1277,0.1401,0,0,1.0,Household,Laundry
+SKU0257,0.0861,0.0863,0,0,1.0,Meat & Seafood,Eggs
+SKU0258,0.4917,0.3501,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0259,0.1005,0.0995,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0261,1.514,1.6955,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0262,0.1896,0.3748,1,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0263,0.4857,0.5193,0,1,1.0,Staples,Spices
+SKU0266,0.0631,0.068,0,0,1.0,Household,Laundry
+SKU0268,0.1845,0.1957,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0271,0.5572,0.5951,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0273,0.2969,0.3103,0,0,1.0,Staples,Pulses
+SKU0275,0.3783,0.4068,0,0,1.0,Personal Care,Skin Care
+SKU0276,0.0794,0.0799,0,0,1.0,Household,Home Cleaning
+SKU0278,0.4252,0.3196,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0280,0.0468,0.0456,1,1,1.0,Health & Wellness,First Aid
+SKU0281,0.1738,0.1765,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0282,0.9635,1.0216,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0284,0.4498,0.935,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0286,0.1428,0.1415,0,0,1.0,Household,Laundry
+SKU0287,0.1006,0.1012,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0290,0.0597,0.0593,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0291,1.4023,1.6729,0,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0294,0.4816,0.7683,0,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0297,0.1304,0.1314,1,1,1.0,Meat & Seafood,Eggs
+SKU0300,0.1463,0.1487,0,0,1.0,Health & Wellness,First Aid
+SKU0301,0.2604,0.2724,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0302,0.6076,0.7834,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0303,0.3439,0.3426,1,1,1.0,Staples,Spices
+SKU0304,0.2168,0.1726,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0305,0.0862,0.0864,0,0,1.0,Personal Care,Hair Care
+SKU0309,0.09,0.0901,1,1,1.0,Baby & Pet,Baby Care
+SKU0310,0.157,0.1563,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0311,0.6913,0.7789,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0312,0.5542,0.6422,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0313,0.2036,0.1979,0,0,1.0,Staples,Pulses
+SKU0316,0.1527,0.1542,0,0,1.0,Household,Home Cleaning
+SKU0319,0.1132,0.1133,1,1,1.0,Baby & Pet,Baby Food
+SKU0320,0.0996,0.0998,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0321,0.5345,0.6331,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0322,0.1235,0.1243,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0325,0.1225,0.1212,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0327,0.1684,0.1699,0,0,1.0,Meat & Seafood,Eggs
+SKU0328,0.1751,0.1256,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0329,0.1006,0.1012,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0330,0.079,0.0791,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0333,0.4325,0.4609,0,0,1.0,Staples,Flour & Atta
+SKU0334,0.804,1.3563,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0335,0.0892,0.0897,1,1,1.0,Personal Care,Bath & Hygiene
+SKU0336,0.607,0.6378,1,1,1.0,Household,Home Cleaning
+SKU0337,0.0445,0.069,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU0338,0.1109,0.0776,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU0339,0.1241,0.1251,0,0,1.0,Baby & Pet,Baby Food
+SKU0341,0.3292,0.3299,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0343,0.0888,0.0892,1,1,1.0,Staples,Rice & Grains
+SKU0344,0.1525,0.3074,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU0346,0.1007,0.1013,0,0,1.0,Household,Laundry
+SKU0348,0.1279,0.0897,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0349,0.1003,0.1006,0,0,1.0,Baby & Pet,Baby Food
+SKU0355,0.2541,0.2616,0,0,1.0,Personal Care,Oral Care
+SKU0358,0.1791,0.1269,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0360,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0361,1.3273,1.5768,0,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0362,0.3292,0.3299,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0363,0.0862,0.0864,0,0,1.0,Staples,Flour & Atta
+SKU0364,0.4617,0.9442,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU0365,0.1257,0.1227,0,0,1.0,Personal Care,Oral Care
+SKU0367,0.0722,0.0723,1,1,1.0,Meat & Seafood,Poultry
+SKU0368,0.1946,0.245,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0370,0.1304,0.1314,1,1,1.0,Health & Wellness,First Aid
+SKU0372,0.4448,0.5548,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0374,0.238,0.4826,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU0376,0.121,0.1194,0,0,1.0,Household,Laundry
+SKU0378,0.0862,0.1123,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0385,0.0708,0.0709,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0386,0.6008,0.643,1,1,1.0,Household,Laundry
+SKU0390,0.0722,0.0723,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0392,1.8431,3.8082,0,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU0393,0.3448,0.3502,0,0,1.0,Staples,Spices
+SKU0394,0.7817,1.6894,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU0395,0.4875,0.4994,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0396,0.1299,0.1309,1,1,1.0,Household,Home Cleaning
+SKU0397,0.254,0.2584,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0399,0.1001,0.1008,0,0,1.0,Baby & Pet,Baby Food
+SKU0401,1.0901,1.1101,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0402,0.7098,1.6518,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0404,0.2728,0.5626,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0405,0.089,0.0895,1,1,1.0,Personal Care,Oral Care
+SKU0406,0.0534,0.0535,1,1,1.0,Household,Home Cleaning
+SKU0407,0.0495,0.057,0,0,1.0,Meat & Seafood,Eggs
+SKU0408,0.1297,0.0907,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0411,0.2906,0.294,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0412,0.9019,1.1394,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0413,0.1866,0.1881,0,0,1.0,Staples,Spices
+SKU0414,1.106,2.8252,0,2,2.0,Snacks & Beverages,Tea & Coffee
+SKU0417,0.1705,0.1701,1,1,1.0,Meat & Seafood,Poultry
+SKU0420,0.4483,0.4584,0,0,1.0,Health & Wellness,First Aid
+SKU0421,0.5058,0.5666,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0422,1.4243,3.1912,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0423,0.2159,0.2145,0,0,1.0,Staples,Rice & Grains
+SKU0424,0.2629,0.5422,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0425,0.1711,0.1724,1,1,1.0,Personal Care,Hair Care
+SKU0427,0.2159,0.2201,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0428,0.0862,0.0864,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0429,0.0787,0.0788,1,1,1.0,Baby & Pet,Baby Care
+SKU0430,0.0881,0.0876,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0432,0.1029,0.1222,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0433,0.1537,0.1539,0,0,1.0,Staples,Pulses
+SKU0434,0.1239,0.0999,1,1,0.8,Snacks & Beverages,Soft Drinks
+SKU0436,0.0861,0.0863,0,0,1.0,Household,Kitchen Utility
+SKU0437,0.1725,0.1745,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0438,0.0845,0.0594,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0439,0.0498,0.0499,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0441,1.112,1.1663,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0442,0.3824,0.8038,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0443,0.1017,0.102,0,0,1.0,Staples,Rice & Grains
+SKU0444,1.0803,2.265,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU0448,0.2019,0.1441,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0449,0.083,0.0933,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0450,0.0991,0.098,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0454,0.789,1.6404,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0455,0.2069,0.2101,0,0,1.0,Personal Care,Skin Care
+SKU0459,0.0991,0.0997,0,0,1.0,Baby & Pet,Baby Food
+SKU0460,0.178,0.1754,0,0,1.0,Health & Wellness,First Aid
+SKU0461,0.3423,0.372,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0462,0.7008,0.8316,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU0465,0.0785,0.0786,1,1,1.0,Personal Care,Hair Care
+SKU0466,0.0421,0.0453,1,1,1.0,Household,Laundry
+SKU0467,0.1703,0.1712,0,0,1.0,Meat & Seafood,Poultry
+SKU0468,0.1242,0.1252,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0469,0.1242,0.1252,0,0,1.0,Baby & Pet,Baby Food
+SKU0472,2.4006,2.4498,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0473,0.1485,0.1503,0,0,1.0,Staples,Edible Oils
+SKU0474,0.3019,0.2533,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0475,0.5449,0.6306,1,1,1.0,Personal Care,Hair Care
+SKU0476,0.0862,0.0864,0,0,1.0,Household,Laundry
+SKU0478,0.1386,0.1816,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0480,0.0807,0.0813,1,1,1.0,Health & Wellness,First Aid
+SKU0483,0.2331,0.2366,0,0,1.0,Staples,Edible Oils
+SKU0484,1.0734,2.285,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU0485,0.1589,0.1615,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0488,0.0862,0.1123,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0489,0.0913,0.0918,1,1,1.0,Baby & Pet,Baby Food
+SKU0492,1.2852,1.7855,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0495,0.1233,0.1242,0,0,1.0,Personal Care,Skin Care
+SKU0496,0.1473,0.1496,0,0,1.0,Household,Home Cleaning
+SKU0497,0.1428,0.1437,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0499,0.0996,0.0998,0,0,1.0,Baby & Pet,Baby Food
+SKU0502,1.4651,3.4324,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0503,0.4795,0.5415,0,1,1.0,Staples,Edible Oils
+SKU0504,0.2274,0.366,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0505,0.1473,0.1496,0,0,1.0,Personal Care,Oral Care
+SKU0506,0.0498,0.0499,1,1,1.0,Household,Home Cleaning
+SKU0508,0.3858,0.5253,0,1,1.3,Frozen Foods,Frozen Snacks
+SKU0512,0.2399,0.2909,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0516,0.2054,0.2119,0,0,1.0,Household,Laundry
+SKU0517,0.4497,0.4728,0,0,1.0,Meat & Seafood,Poultry
+SKU0518,0.0498,0.0649,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0519,0.0975,0.0975,0,0,1.0,Baby & Pet,Baby Care
+SKU0521,0.9689,1.1431,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0522,0.1235,0.1484,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0523,0.2136,0.2188,0,0,1.0,Staples,Flour & Atta
+SKU0524,0.2222,0.4512,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU0525,0.1573,0.1595,0,0,1.0,Personal Care,Skin Care
+SKU0526,0.0845,0.0849,0,0,1.0,Household,Kitchen Utility
+SKU0527,0.1299,0.1309,1,1,1.0,Meat & Seafood,Poultry
+SKU0529,0.315,0.3411,0,0,1.0,Baby & Pet,Baby Care
+SKU0530,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0531,1.0925,1.2343,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0532,0.4743,0.6172,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0533,0.1625,0.1658,0,0,1.0,Staples,Flour & Atta
+SKU0538,0.1678,0.1191,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0539,0.0722,0.0723,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0540,0.0467,0.0658,1,1,1.0,Health & Wellness,First Aid
+SKU0541,0.0692,0.0692,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0545,0.1514,0.153,0,0,1.0,Personal Care,Oral Care
+SKU0546,0.0722,0.0723,1,1,1.0,Household,Laundry
+SKU0550,0.1946,0.1962,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0551,0.6123,0.6876,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0552,1.0453,1.1458,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0555,0.1982,0.2024,0,0,1.0,Personal Care,Oral Care
+SKU0557,0.0841,0.083,1,1,1.0,Meat & Seafood,Poultry
+SKU0558,0.1044,0.105,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0560,0.0984,0.0985,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0561,0.3232,0.326,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0563,0.15,0.1514,0,0,1.0,Staples,Spices
+SKU0564,0.2558,0.2098,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0566,0.1001,0.1008,0,0,1.0,Household,Kitchen Utility
+SKU0569,0.0498,0.0499,1,1,1.0,Baby & Pet,Baby Care
+SKU0570,0.0862,0.0864,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0572,0.1523,0.307,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0574,2.3168,4.604,0,3,2.0,Snacks & Beverages,Packaged Snacks
+SKU0575,0.089,0.0895,1,1,1.0,Personal Care,Hair Care
+SKU0576,0.1772,0.18,0,0,1.0,Household,Laundry
+SKU0577,0.1465,0.1488,0,0,1.0,Meat & Seafood,Poultry
+SKU0580,0.2087,0.2125,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0581,2.3721,2.6659,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0582,1.2424,2.7408,1,3,2.0,Dairy & Bakery,Bread & Bakery
+SKU0586,0.1241,0.1251,0,0,1.0,Household,Laundry
+SKU0587,0.1857,0.1898,0,0,1.0,Meat & Seafood,Eggs
+SKU0588,0.1235,0.087,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0589,0.0753,0.0757,1,1,1.0,Baby & Pet,Baby Care
+SKU0590,0.1001,0.1008,0,0,1.0,Health & Wellness,First Aid
+SKU0591,1.0618,1.2294,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0592,1.312,1.7819,1,2,1.2,Dairy & Bakery,Milk & Cream
+SKU0593,0.3292,0.3355,0,0,1.0,Staples,Edible Oils
+SKU0599,0.089,0.0895,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0600,0.0555,0.0785,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0601,0.8522,0.9225,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0602,1.7282,2.1462,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0603,0.69,0.774,0,0,1.0,Staples,Spices
+SKU0606,0.2522,0.2639,0,0,1.0,Household,Laundry
+SKU0607,0.1937,0.1963,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0608,0.0862,0.0605,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0609,0.2257,0.2313,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0611,1.0602,1.2255,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0613,0.0722,0.0723,1,1,1.0,Staples,Pulses
+SKU0614,0.461,0.7636,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0617,0.1017,0.102,0,0,1.0,Meat & Seafood,Eggs
+SKU0618,0.1954,0.2558,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0625,0.2331,0.2359,0,0,1.0,Personal Care,Hair Care
+SKU0626,0.1225,0.1212,0,0,1.0,Household,Kitchen Utility
+SKU0627,0.0708,0.0709,0,0,1.0,Meat & Seafood,Eggs
+SKU0628,0.206,0.2035,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0631,0.8927,0.9923,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0633,0.2339,0.2436,0,0,1.0,Staples,Flour & Atta
+SKU0634,0.796,1.3472,1,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0635,0.1708,0.1735,0,0,1.0,Personal Care,Skin Care
+SKU0636,0.0846,0.0814,1,1,1.0,Household,Laundry
+SKU0637,0.0516,0.0556,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0642,0.3439,0.4118,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0645,0.2293,0.2278,0,0,1.0,Personal Care,Oral Care
+SKU0647,0.0498,0.0499,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU0648,0.4173,0.2994,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0650,0.1302,0.1315,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0651,0.2141,0.2167,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0652,0.927,1.2178,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0653,0.3161,0.3131,1,1,1.0,Staples,Rice & Grains
+SKU0654,1.0063,0.8942,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0655,0.5419,0.5842,1,1,1.0,Personal Care,Bath & Hygiene
+SKU0656,0.0721,0.0721,1,1,1.0,Household,Laundry
+SKU0657,0.1418,0.1407,0,0,1.0,Meat & Seafood,Eggs
+SKU0661,0.4193,0.4241,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0662,0.4081,0.5096,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0663,0.2113,0.217,0,0,1.0,Staples,Rice & Grains
+SKU0664,0.6904,1.1916,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0666,0.0911,0.0916,1,1,1.0,Household,Laundry
+SKU0667,0.0862,0.0864,0,0,1.0,Meat & Seafood,Eggs
+SKU0670,0.0711,0.0715,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0672,0.2984,0.642,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0673,0.0799,0.0857,0,0,1.0,Staples,Pulses
+SKU0674,0.8827,0.8408,1,1,0.8,Snacks & Beverages,Juices & Water
+SKU0676,0.1241,0.1251,0,0,1.0,Household,Kitchen Utility
+SKU0679,0.1132,0.1133,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0680,0.3054,0.3087,1,1,1.0,Health & Wellness,First Aid
+SKU0682,0.1785,0.2222,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0688,0.109,0.1097,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU0690,0.1088,0.1095,1,1,1.0,Health & Wellness,First Aid
+SKU0691,0.9061,1.0547,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0692,0.5394,0.7108,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU0694,0.4898,1.0184,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU0695,0.1301,0.1311,1,1,1.0,Personal Care,Hair Care
+SKU0697,0.1242,0.1252,0,0,1.0,Meat & Seafood,Eggs
+SKU0698,0.0859,0.1139,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0699,0.1006,0.1012,0,0,1.0,Baby & Pet,Baby Food
+SKU0700,0.1,0.1007,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0701,0.4852,0.5226,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0702,0.5109,0.7141,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0703,0.1007,0.1013,0,0,1.0,Staples,Pulses
+SKU0707,0.142,0.1443,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0708,0.0923,0.1208,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0709,0.1316,0.1321,1,1,1.0,Baby & Pet,Baby Care
+SKU0712,0.1923,0.3916,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0714,0.2401,0.2034,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU0718,0.1241,0.1626,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU0719,0.0498,0.0499,1,1,1.0,Baby & Pet,Baby Food
+SKU0720,0.0534,0.0535,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0721,0.159,0.1549,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU0723,0.1228,0.123,0,0,1.0,Staples,Flour & Atta
+SKU0725,0.0861,0.0863,0,0,1.0,Personal Care,Hair Care
+SKU0726,0.5182,0.5687,1,1,1.0,Household,Kitchen Utility
+SKU0727,0.0722,0.0723,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU0730,0.0498,0.0499,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0731,0.2446,0.2576,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0732,1.6536,2.9395,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0733,0.4077,0.431,0,0,1.0,Staples,Rice & Grains
+SKU0736,0.1093,0.1053,1,1,1.0,Household,Laundry
+SKU0740,0.1058,0.1059,0,0,1.0,Health & Wellness,First Aid
+SKU0741,0.4316,0.4419,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0743,0.2283,0.2371,0,0,1.0,Staples,Rice & Grains
+SKU0744,0.9537,0.8883,1,1,0.8,Snacks & Beverages,Juices & Water
+SKU0745,0.0862,0.0864,0,0,1.0,Personal Care,Skin Care
+SKU0746,0.0852,0.0879,1,1,1.0,Household,Kitchen Utility
+SKU0747,0.3072,0.3247,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0748,0.1997,0.2543,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0749,0.0722,0.0723,1,1,1.0,Baby & Pet,Baby Food
+SKU0750,0.1088,0.1095,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0751,0.511,0.543,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0753,0.3752,0.3946,0,0,1.0,Staples,Pulses
+SKU0754,0.1419,0.294,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU0755,0.176,0.1788,0,0,1.0,Personal Care,Hair Care
+SKU0758,0.83,0.9031,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0759,0.0722,0.0723,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0760,0.1489,0.1503,0,0,1.0,Health & Wellness,First Aid
+SKU0761,0.9766,1.0039,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0766,0.1188,0.1199,0,0,1.0,Household,Laundry
+SKU0767,0.089,0.0895,1,1,1.0,Meat & Seafood,Eggs
+SKU0769,0.0998,0.1004,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0770,0.0613,0.0595,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0774,0.7101,0.6496,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU0775,0.1255,0.126,0,0,1.0,Personal Care,Hair Care
+SKU0776,0.3097,0.3087,0,0,1.0,Household,Laundry
+SKU0777,0.4573,0.4928,0,0,1.0,Meat & Seafood,Poultry
+SKU0778,0.0498,0.0649,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0779,0.079,0.0791,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU0781,0.906,1.0226,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0782,0.4973,0.6612,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0783,0.2476,0.2563,0,0,1.0,Staples,Pulses
+SKU0785,0.1791,0.1813,0,0,1.0,Personal Care,Oral Care
+SKU0787,0.2071,0.2104,0,0,1.0,Meat & Seafood,Poultry
+SKU0789,0.1577,0.1574,0,0,1.0,Baby & Pet,Baby Food
+SKU0790,0.1241,0.1251,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0791,0.3987,0.4015,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0793,0.1729,0.1754,0,0,1.0,Staples,Flour & Atta
+SKU0794,0.7794,0.6766,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0795,0.4106,0.4285,0,0,1.0,Personal Care,Oral Care
+SKU0796,0.176,0.1788,0,0,1.0,Household,Kitchen Utility
+SKU0798,0.1455,0.1034,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0801,1.1231,1.3815,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0805,0.2253,0.2372,0,0,1.0,Personal Care,Oral Care
+SKU0806,0.0851,0.0843,1,1,1.0,Household,Kitchen Utility
+SKU0808,0.1241,0.1251,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0809,0.0861,0.0863,0,0,1.0,Baby & Pet,Baby Food
+SKU0810,0.0725,0.0754,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0812,0.0786,0.0791,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0813,0.1738,0.1747,0,0,1.0,Staples,Pulses
+SKU0816,0.1756,0.1784,0,0,1.0,Household,Kitchen Utility
+SKU0817,0.2007,0.2046,0,0,1.0,Meat & Seafood,Poultry
+SKU0818,0.0997,0.1286,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0820,0.0692,0.0692,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0822,0.3996,0.8726,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0824,0.2545,0.5716,1,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0826,0.2887,0.2974,0,0,1.0,Household,Home Cleaning
+SKU0827,0.2037,0.2042,1,1,1.0,Meat & Seafood,Eggs
+SKU0828,0.089,0.1164,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU0830,0.1599,0.158,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0831,1.0814,1.1564,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0832,0.2677,0.5536,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0835,0.1374,0.1377,1,1,1.0,Personal Care,Skin Care
+SKU0836,0.1474,0.1498,0,0,1.0,Household,Kitchen Utility
+SKU0837,0.4122,0.4274,0,0,1.0,Meat & Seafood,Poultry
+SKU0839,0.1884,0.1901,0,0,1.0,Baby & Pet,Baby Care
+SKU0840,0.1076,0.1081,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0842,0.9012,1.016,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU0843,0.1473,0.1496,0,0,1.0,Staples,Spices
+SKU0844,0.6776,1.5582,1,2,2.0,Snacks & Beverages,Tea & Coffee
+SKU0846,0.2502,0.2593,0,0,1.0,Household,Laundry
+SKU0847,0.1525,0.1537,0,0,1.0,Meat & Seafood,Eggs
+SKU0849,0.09,0.0901,1,1,1.0,Baby & Pet,Baby Food
+SKU0851,0.5332,0.5565,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0852,0.3234,0.7226,1,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0853,0.2219,0.2274,0,0,1.0,Staples,Edible Oils
+SKU0854,0.4729,0.7452,0,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0855,0.0862,0.0864,0,0,1.0,Personal Care,Skin Care
+SKU0856,0.3965,0.4244,0,0,1.0,Household,Kitchen Utility
+SKU0857,0.1004,0.1007,0,0,1.0,Meat & Seafood,Poultry
+SKU0859,0.1739,0.1723,0,0,1.0,Baby & Pet,Baby Food
+SKU0860,0.1993,0.1982,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0861,0.7692,0.8779,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0862,0.7186,1.6016,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0864,1.0639,2.2942,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0867,0.1748,0.1776,0,0,1.0,Meat & Seafood,Poultry
+SKU0871,0.6381,0.686,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU0872,0.4329,0.5694,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0873,0.2629,0.2705,0,0,1.0,Staples,Edible Oils
+SKU0874,0.5401,0.4797,1,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0875,0.0692,0.0692,1,1,1.0,Personal Care,Oral Care
+SKU0878,0.0889,0.0626,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU0879,0.0708,0.0709,0,0,1.0,Baby & Pet,Baby Care
+SKU0880,0.0619,0.062,1,1,1.0,Health & Wellness,First Aid
+SKU0881,0.4185,0.4427,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU0883,0.1725,0.1745,0,0,1.0,Staples,Rice & Grains
+SKU0884,0.4054,0.644,0,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0885,0.0875,0.0983,0,0,1.0,Personal Care,Oral Care
+SKU0887,0.1639,0.1693,0,0,1.0,Meat & Seafood,Eggs
+SKU0889,0.1279,0.1295,0,0,1.0,Baby & Pet,Baby Care
+SKU0890,0.0498,0.0499,1,1,1.0,Health & Wellness,First Aid
+SKU0892,0.2528,0.2567,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0894,0.375,0.7342,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0895,0.0498,0.0499,1,1,1.0,Personal Care,Bath & Hygiene
+SKU0896,0.1729,0.1715,1,1,1.0,Household,Kitchen Utility
+SKU0897,0.1322,0.1331,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0899,0.1729,0.1735,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0900,0.0892,0.0897,1,1,1.0,Health & Wellness,First Aid
+SKU0901,1.0794,1.2157,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0902,0.9176,1.3183,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU0903,0.7382,0.8259,0,0,1.0,Staples,Flour & Atta
+SKU0907,0.2748,0.2813,0,0,1.0,Meat & Seafood,Eggs
+SKU0909,0.0722,0.0723,1,1,1.0,Baby & Pet,Baby Food
+SKU0910,0.0708,0.0709,0,0,1.0,Health & Wellness,Healthy Foods
+SKU0912,0.1581,0.1599,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0914,0.9251,1.95,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0916,0.0734,0.0739,0,0,1.0,Household,Kitchen Utility
+SKU0918,0.1277,0.1279,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU0919,0.089,0.0895,1,1,1.0,Baby & Pet,Baby Food
+SKU0920,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU0922,0.3281,0.3741,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU0923,0.341,0.3488,0,0,1.0,Staples,Rice & Grains
+SKU0924,0.0862,0.0691,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU0925,0.226,0.2289,0,0,1.0,Personal Care,Oral Care
+SKU0927,0.2002,0.1999,0,0,1.0,Meat & Seafood,Poultry
+SKU0929,0.0706,0.0707,0,0,1.0,Baby & Pet,Baby Food
+SKU0932,1.3279,3.4954,0,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU0935,0.2567,0.2598,0,0,1.0,Personal Care,Skin Care
+SKU0936,0.2431,0.2463,0,0,1.0,Household,Laundry
+SKU0937,0.1241,0.1251,0,0,1.0,Meat & Seafood,Eggs
+SKU0938,0.1305,0.0907,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0939,0.0498,0.0499,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU0940,0.1432,0.1458,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0941,0.169,0.1713,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0942,0.2162,0.4408,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU0945,0.1235,0.1243,0,0,1.0,Personal Care,Hair Care
+SKU0946,0.2747,0.2848,0,0,1.0,Household,Kitchen Utility
+SKU0947,0.0708,0.0709,0,0,1.0,Meat & Seafood,Eggs
+SKU0948,0.6745,0.547,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU0949,0.0722,0.0723,1,1,1.0,Baby & Pet,Baby Food
+SKU0951,0.188,0.1877,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU0960,0.0981,0.0988,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU0963,0.4729,0.5072,0,1,1.0,Staples,Flour & Atta
+SKU0964,0.2972,0.5784,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0967,0.0721,0.0721,1,1,1.0,Meat & Seafood,Eggs
+SKU0968,0.1215,0.0855,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0970,0.0726,0.0748,1,1,1.0,Health & Wellness,Healthy Foods
+SKU0972,1.7579,3.6436,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU0973,0.1335,0.1354,0,0,1.0,Staples,Pulses
+SKU0974,0.5457,0.9394,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU0977,0.0861,0.0863,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU0984,0.5,1.0518,1,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU0985,0.1927,0.1958,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0986,0.1241,0.1251,0,0,1.0,Household,Laundry
+SKU0988,0.1056,0.0745,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0989,0.079,0.0791,0,0,1.0,Baby & Pet,Baby Food
+SKU0995,0.1708,0.1735,0,0,1.0,Personal Care,Bath & Hygiene
+SKU0996,0.1684,0.1704,0,0,1.0,Household,Home Cleaning
+SKU0998,0.2681,0.1847,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU0999,0.089,0.0895,1,1,1.0,Baby & Pet,Baby Care
+SKU1000,0.1316,0.1321,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1002,0.7562,0.8766,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1003,0.1786,0.1808,0,0,1.0,Staples,Pulses
+SKU1004,0.8999,1.9856,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1005,0.1006,0.1012,0,0,1.0,Personal Care,Skin Care
+SKU1007,0.0518,0.0521,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1010,0.1066,0.1074,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1011,0.6841,0.7796,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1013,0.1007,0.1013,0,0,1.0,Staples,Edible Oils
+SKU1014,0.4255,0.681,0,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1015,0.2608,0.2699,0,0,1.0,Personal Care,Skin Care
+SKU1017,0.1432,0.1458,0,0,1.0,Meat & Seafood,Eggs
+SKU1019,0.0862,0.0864,0,0,1.0,Baby & Pet,Baby Food
+SKU1022,0.8927,2.0786,1,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU1024,0.1228,0.246,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU1025,0.0722,0.0723,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1028,0.2943,0.2862,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1030,0.0862,0.0864,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1032,0.1006,0.1012,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1033,0.2632,0.2629,0,0,1.0,Staples,Rice & Grains
+SKU1034,1.2195,2.7318,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU1035,0.2856,0.3158,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1040,0.0692,0.0692,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1041,1.1836,1.4855,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1042,0.709,1.6402,1,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU1046,0.1394,0.1353,1,1,1.0,Household,Kitchen Utility
+SKU1047,0.1842,0.1865,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1048,0.1188,0.0827,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1049,0.1371,0.1556,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1050,0.0892,0.0897,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1051,0.7177,0.8291,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1054,2.3885,5.451,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1060,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1062,1.0696,1.4534,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1068,0.0721,0.0721,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1069,0.0692,0.0692,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1070,0.1301,0.1311,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1072,0.4643,0.4967,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1073,0.178,0.1868,0,0,1.0,Staples,Flour & Atta
+SKU1074,0.3296,0.7158,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1075,0.1331,0.1239,1,1,1.0,Personal Care,Skin Care
+SKU1078,0.1044,0.0708,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1079,0.1786,0.1803,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1081,0.742,0.8837,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1084,0.2076,0.413,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU1085,0.1512,0.1526,0,0,1.0,Personal Care,Hair Care
+SKU1086,0.089,0.0895,1,1,1.0,Household,Kitchen Utility
+SKU1088,0.154,0.1093,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1089,0.1036,0.1038,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1090,0.089,0.0895,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1092,1.3314,1.4622,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1093,0.0498,0.0499,1,1,1.0,Staples,Rice & Grains
+SKU1095,0.0516,0.0556,0,0,1.0,Personal Care,Hair Care
+SKU1101,0.8039,0.8313,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1105,0.0721,0.0721,1,1,1.0,Personal Care,Oral Care
+SKU1109,0.0683,0.0679,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1110,0.0845,0.0849,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1112,1.6289,1.6864,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1115,0.1544,0.1562,0,0,1.0,Personal Care,Hair Care
+SKU1117,0.11,0.1103,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1118,0.1514,0.1989,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1119,0.1358,0.1364,1,1,1.0,Baby & Pet,Baby Food
+SKU1120,0.0708,0.0709,0,0,1.0,Health & Wellness,First Aid
+SKU1121,0.2603,0.2673,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1123,0.1242,0.1252,0,0,1.0,Staples,Spices
+SKU1124,0.7648,1.7742,1,2,2.0,Snacks & Beverages,Tea & Coffee
+SKU1127,0.2688,0.2791,0,0,1.0,Meat & Seafood,Poultry
+SKU1130,0.0973,0.0978,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1131,0.7154,0.8194,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1133,0.1703,0.1694,1,1,1.0,Staples,Edible Oils
+SKU1134,0.8971,0.7908,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1136,0.1017,0.102,0,0,1.0,Household,Kitchen Utility
+SKU1137,0.5666,0.6415,0,0,1.0,Meat & Seafood,Poultry
+SKU1138,0.154,0.1087,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1139,0.1525,0.1537,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1142,0.6185,0.6688,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1143,0.186,0.189,0,0,1.0,Staples,Rice & Grains
+SKU1145,0.0498,0.0499,1,1,1.0,Personal Care,Oral Care
+SKU1147,0.0711,0.0715,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1149,0.0955,0.0942,0,0,1.0,Baby & Pet,Baby Food
+SKU1150,0.1956,0.1971,1,1,1.0,Health & Wellness,First Aid
+SKU1152,0.9838,1.1018,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1154,0.8615,2.0544,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1155,0.6362,0.7215,0,0,1.0,Personal Care,Skin Care
+SKU1159,0.0875,0.0983,0,0,1.0,Baby & Pet,Baby Care
+SKU1161,0.2118,0.2118,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1162,1.1048,1.2946,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1163,0.6614,0.7259,0,0,1.0,Staples,Spices
+SKU1164,0.6622,1.4818,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU1166,0.1711,0.1724,1,1,1.0,Household,Home Cleaning
+SKU1170,0.0468,0.0473,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1171,0.1489,0.1507,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1172,1.3506,1.5366,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1173,0.3147,0.3349,0,0,1.0,Staples,Flour & Atta
+SKU1175,0.2741,0.2901,0,0,1.0,Personal Care,Oral Care
+SKU1176,0.0721,0.0721,1,1,1.0,Household,Laundry
+SKU1179,0.0498,0.0499,1,1,1.0,Baby & Pet,Baby Care
+SKU1180,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1181,0.2096,0.2128,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1183,0.23,0.2401,0,0,1.0,Staples,Spices
+SKU1184,0.24,0.3587,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1186,0.0892,0.0897,1,1,1.0,Household,Laundry
+SKU1187,0.1086,0.1087,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1188,0.0498,0.0649,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU1190,0.0807,0.0813,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1191,0.4857,0.5193,0,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1192,0.089,0.0895,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1194,0.6845,0.627,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1196,0.3765,0.3728,0,0,1.0,Household,Kitchen Utility
+SKU1197,0.1301,0.1311,1,1,1.0,Meat & Seafood,Poultry
+SKU1199,0.1242,0.1252,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1200,0.0721,0.0721,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1201,0.2867,0.3095,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1203,0.4008,0.4254,0,0,1.0,Staples,Flour & Atta
+SKU1205,0.169,0.1713,0,0,1.0,Personal Care,Hair Care
+SKU1206,0.1183,0.1197,0,0,1.0,Household,Home Cleaning
+SKU1208,0.4286,0.3155,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1209,0.1007,0.1013,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1210,0.0892,0.0897,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1214,0.3409,0.6878,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1215,0.1088,0.1095,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1218,0.079,0.0791,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1220,0.2707,0.2879,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1224,0.4599,0.3928,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1225,0.2119,0.2141,0,0,1.0,Personal Care,Oral Care
+SKU1227,0.1289,0.1291,0,0,1.0,Meat & Seafood,Poultry
+SKU1228,0.3063,0.2302,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1230,0.1729,0.1754,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1232,0.4024,0.8444,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1242,1.8633,4.5804,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1244,0.9237,1.4907,1,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1247,0.3569,0.3503,0,0,1.0,Meat & Seafood,Eggs
+SKU1248,0.0722,0.0723,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1249,0.2005,0.2044,0,0,1.0,Baby & Pet,Baby Care
+SKU1250,0.0889,0.0894,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1251,0.4423,0.4855,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1253,0.393,0.4215,0,0,1.0,Staples,Rice & Grains
+SKU1254,0.594,0.9126,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1256,0.1742,0.1726,0,0,1.0,Household,Kitchen Utility
+SKU1257,0.2884,0.2875,1,1,1.0,Meat & Seafood,Poultry
+SKU1258,0.3432,0.3474,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1259,0.0708,0.0709,0,0,1.0,Baby & Pet,Baby Food
+SKU1260,0.0815,0.0816,0,0,1.0,Health & Wellness,Healthy Foods
+SKU1261,0.2019,0.1884,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1263,0.8559,0.9737,0,0,1.0,Staples,Pulses
+SKU1266,0.1289,0.1291,0,0,1.0,Household,Laundry
+SKU1269,0.0892,0.0897,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1271,0.2391,0.246,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1272,0.9482,2.1904,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1273,0.2427,0.2491,0,0,1.0,Staples,Flour & Atta
+SKU1274,1.0864,0.9331,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1276,0.1247,0.1251,0,0,1.0,Household,Home Cleaning
+SKU1281,0.4583,0.485,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1282,0.4878,1.0732,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1283,0.273,0.2809,0,0,1.0,Staples,Pulses
+SKU1286,0.0498,0.0499,1,1,1.0,Household,Home Cleaning
+SKU1287,0.0721,0.0696,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1288,0.1235,0.087,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1293,0.4944,0.5418,0,1,1.0,Staples,Flour & Atta
+SKU1294,1.1457,1.0524,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1295,0.1006,0.1012,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1296,0.2167,0.2211,0,0,1.0,Household,Kitchen Utility
+SKU1297,0.2532,0.26,0,0,1.0,Meat & Seafood,Eggs
+SKU1298,0.0722,0.0506,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1301,0.43,0.4357,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1302,0.4894,0.5166,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1303,0.3088,0.3357,0,0,1.0,Staples,Flour & Atta
+SKU1304,0.8055,0.7302,1,1,0.8,Snacks & Beverages,Juices & Water
+SKU1306,0.1268,0.127,0,0,1.0,Household,Kitchen Utility
+SKU1307,0.4711,0.5169,0,0,1.0,Meat & Seafood,Poultry
+SKU1308,0.325,0.4298,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1311,0.3338,0.355,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1313,0.1725,0.175,0,0,1.0,Staples,Flour & Atta
+SKU1314,0.4636,0.99,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU1316,0.5908,0.6208,1,1,1.0,Household,Laundry
+SKU1317,0.0494,0.0554,0,0,1.0,Meat & Seafood,Poultry
+SKU1318,0.1088,0.1424,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU1319,0.1003,0.1006,0,0,1.0,Baby & Pet,Baby Care
+SKU1320,0.0498,0.0499,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1321,1.0235,1.1877,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1322,1.4264,1.7294,0,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1323,0.4508,0.4324,0,0,1.0,Staples,Flour & Atta
+SKU1324,1.351,2.1632,1,2,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1325,0.1392,0.1415,0,0,1.0,Personal Care,Hair Care
+SKU1326,0.11,0.1131,1,1,1.0,Household,Kitchen Utility
+SKU1327,0.2667,0.2764,0,0,1.0,Meat & Seafood,Eggs
+SKU1328,0.171,0.1723,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1330,0.3286,0.3234,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1332,0.7507,0.983,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1334,0.3168,0.2508,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1336,0.4086,0.4293,0,0,1.0,Household,Home Cleaning
+SKU1338,0.0862,0.0864,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1339,0.0818,0.082,0,0,1.0,Baby & Pet,Baby Care
+SKU1340,0.0862,0.0864,0,0,1.0,Health & Wellness,First Aid
+SKU1341,0.5989,0.6738,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1343,0.9151,1.0272,0,0,1.0,Staples,Pulses
+SKU1344,2.1011,4.5234,0,3,2.0,Snacks & Beverages,Tea & Coffee
+SKU1345,0.0925,0.0931,1,1,1.0,Personal Care,Hair Care
+SKU1346,0.1637,0.1673,0,0,1.0,Household,Kitchen Utility
+SKU1347,0.1597,0.1628,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1349,0.0686,0.0682,1,1,1.0,Baby & Pet,Baby Care
+SKU1350,0.0721,0.0721,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1356,0.089,0.0895,1,1,1.0,Household,Laundry
+SKU1359,0.2352,0.239,0,0,1.0,Baby & Pet,Baby Food
+SKU1360,0.0708,0.0709,0,0,1.0,Health & Wellness,First Aid
+SKU1361,0.8652,0.9549,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1362,0.859,1.9224,1,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU1363,0.1868,0.1828,0,0,1.0,Staples,Spices
+SKU1365,0.0722,0.0723,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1366,0.0498,0.0499,1,1,1.0,Household,Home Cleaning
+SKU1367,0.0862,0.0864,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1370,0.0722,0.0723,1,1,1.0,Health & Wellness,First Aid
+SKU1371,1.181,1.319,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1373,0.1359,0.1363,1,1,1.0,Staples,Spices
+SKU1374,0.3773,0.8332,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1375,0.3366,0.3775,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1376,0.0699,0.0701,0,0,1.0,Household,Home Cleaning
+SKU1377,0.0619,0.062,1,1,1.0,Meat & Seafood,Eggs
+SKU1378,0.0823,0.1073,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1379,0.0721,0.0721,1,1,1.0,Baby & Pet,Baby Food
+SKU1382,2.3875,2.4973,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1383,0.1931,0.1965,0,0,1.0,Staples,Rice & Grains
+SKU1384,0.5419,1.191,1,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1385,0.1006,0.1012,0,0,1.0,Personal Care,Skin Care
+SKU1386,0.0862,0.0864,0,0,1.0,Household,Kitchen Utility
+SKU1388,0.1299,0.1309,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1394,0.6232,0.5626,1,1,0.8,Snacks & Beverages,Soft Drinks
+SKU1395,0.1706,0.1733,0,0,1.0,Personal Care,Skin Care
+SKU1396,0.0454,0.0461,1,1,1.0,Household,Kitchen Utility
+SKU1398,0.0722,0.0723,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1399,0.1058,0.1059,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1400,0.0722,0.0723,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1401,0.8477,0.9466,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1402,0.4708,0.5257,0,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1404,1.3217,2.1993,0,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1407,0.2112,0.2094,0,0,1.0,Meat & Seafood,Eggs
+SKU1410,0.0815,0.0802,0,0,1.0,Health & Wellness,Healthy Foods
+SKU1411,0.294,0.3105,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1415,0.1044,0.105,0,0,1.0,Personal Care,Skin Care
+SKU1416,0.0722,0.0723,1,1,1.0,Household,Laundry
+SKU1417,0.5015,0.5499,1,1,1.0,Meat & Seafood,Eggs
+SKU1418,0.1235,0.1616,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1419,0.0498,0.0499,1,1,1.0,Baby & Pet,Baby Food
+SKU1420,0.1036,0.1038,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1421,0.7986,0.8259,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1423,0.1303,0.1316,0,0,1.0,Staples,Spices
+SKU1424,0.4201,0.901,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1426,0.1184,0.1194,0,0,1.0,Household,Kitchen Utility
+SKU1428,0.0714,0.0717,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1430,0.0442,0.0468,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1431,0.6776,0.7969,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1432,2.3046,5.0122,0,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU1433,0.3685,0.3693,0,0,1.0,Staples,Flour & Atta
+SKU1435,0.7621,1.0019,1,1,1.0,Personal Care,Oral Care
+SKU1436,0.6853,0.7466,1,1,1.0,Household,Kitchen Utility
+SKU1437,0.1299,0.1309,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1438,0.0875,0.0688,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1439,0.0941,0.0944,1,1,1.0,Baby & Pet,Baby Care
+SKU1440,0.1007,0.1013,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1441,0.4781,0.5366,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1443,0.4181,0.5057,0,0,1.0,Staples,Edible Oils
+SKU1445,0.1432,0.1458,0,0,1.0,Personal Care,Hair Care
+SKU1447,0.1316,0.1321,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1448,0.0937,0.0654,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1449,0.1481,0.1461,0,0,1.0,Baby & Pet,Baby Care
+SKU1451,0.1782,0.1803,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1452,1.168,1.3201,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1453,0.0722,0.0723,1,1,1.0,Staples,Edible Oils
+SKU1454,0.3937,0.337,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1456,0.1706,0.1737,0,0,1.0,Household,Kitchen Utility
+SKU1459,0.4453,0.4531,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1461,0.1572,0.1576,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1463,0.7865,0.8795,0,0,1.0,Staples,Spices
+SKU1464,0.4957,1.073,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1465,0.0498,0.0499,1,1,1.0,Personal Care,Hair Care
+SKU1466,0.1044,0.105,0,0,1.0,Household,Kitchen Utility
+SKU1467,0.0498,0.0499,1,1,1.0,Meat & Seafood,Poultry
+SKU1468,0.0721,0.0937,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU1471,0.8273,0.8871,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1472,1.5523,2.1101,2,2,1.2,Dairy & Bakery,Milk & Cream
+SKU1474,0.7263,1.55,1,2,2.0,Snacks & Beverages,Packaged Snacks
+SKU1475,0.1227,0.1196,1,1,1.0,Personal Care,Oral Care
+SKU1478,0.2125,0.222,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1479,0.1241,0.1197,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1480,0.0783,0.0787,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1481,0.9385,1.0252,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1482,0.3413,0.6934,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1484,0.3983,0.3261,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1485,0.176,0.1788,0,0,1.0,Personal Care,Oral Care
+SKU1487,0.1233,0.1241,0,0,1.0,Meat & Seafood,Poultry
+SKU1489,0.2602,0.2629,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1490,0.0498,0.0499,1,1,1.0,Health & Wellness,First Aid
+SKU1491,0.5374,0.6315,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1493,0.4398,0.4793,0,0,1.0,Staples,Spices
+SKU1495,0.2657,0.2631,1,1,1.0,Personal Care,Hair Care
+SKU1497,0.0722,0.0723,1,1,1.0,Meat & Seafood,Poultry
+SKU1501,0.4087,0.4294,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1502,0.3056,0.3869,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1503,0.3966,0.4054,0,0,1.0,Staples,Spices
+SKU1504,0.7661,0.7097,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1505,0.089,0.0895,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1506,0.1241,0.1251,0,0,1.0,Household,Home Cleaning
+SKU1507,0.0704,0.0716,0,0,1.0,Meat & Seafood,Poultry
+SKU1508,0.089,0.0895,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1509,0.0516,0.0556,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1511,0.4783,0.5147,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1512,0.2354,0.3012,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1513,0.1006,0.1012,0,0,1.0,Staples,Spices
+SKU1514,0.9305,0.7998,1,1,0.8,Snacks & Beverages,Juices & Water
+SKU1518,0.0498,0.0349,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1526,0.0902,0.0927,1,1,1.0,Household,Home Cleaning
+SKU1528,0.11,0.1434,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU1531,0.2608,0.2699,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1533,0.6216,0.6979,1,1,1.0,Staples,Rice & Grains
+SKU1535,0.17,0.169,0,0,1.0,Personal Care,Hair Care
+SKU1537,0.0723,0.0775,1,1,1.0,Meat & Seafood,Poultry
+SKU1540,0.0454,0.0461,1,1,1.0,Health & Wellness,First Aid
+SKU1541,0.2857,0.3143,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1542,0.8554,1.0143,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1543,0.4923,0.5078,0,1,1.0,Staples,Flour & Atta
+SKU1548,0.3524,0.2584,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1555,0.0708,0.0709,0,0,1.0,Personal Care,Hair Care
+SKU1556,0.4623,0.4856,0,0,1.0,Household,Kitchen Utility
+SKU1557,0.1255,0.126,0,0,1.0,Meat & Seafood,Eggs
+SKU1558,0.0714,0.0502,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1559,0.1237,0.1247,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1561,0.7528,0.852,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1562,0.7918,1.8872,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1563,0.2668,0.2612,0,0,1.0,Staples,Pulses
+SKU1564,0.587,0.9369,1,1,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1567,0.1946,0.1947,0,0,1.0,Meat & Seafood,Poultry
+SKU1569,0.0994,0.1001,0,0,1.0,Baby & Pet,Baby Care
+SKU1570,0.0431,0.0435,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1571,1.0238,1.0867,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1572,0.169,0.342,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1573,0.3987,0.4094,0,0,1.0,Staples,Pulses
+SKU1574,0.1221,0.0979,1,1,0.8,Snacks & Beverages,Soft Drinks
+SKU1575,0.2657,0.27,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1576,0.2694,0.2746,0,0,1.0,Household,Kitchen Utility
+SKU1577,0.0721,0.0721,1,1,1.0,Meat & Seafood,Poultry
+SKU1578,0.2257,0.1619,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1579,0.0862,0.0864,0,0,1.0,Baby & Pet,Baby Care
+SKU1580,0.0454,0.0461,1,1,1.0,Health & Wellness,First Aid
+SKU1581,0.6317,0.6969,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1582,0.7877,0.8176,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1584,0.283,0.4492,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1585,0.0619,0.062,1,1,1.0,Personal Care,Skin Care
+SKU1586,0.0862,0.0864,0,0,1.0,Household,Home Cleaning
+SKU1587,0.106,0.1063,0,0,1.0,Meat & Seafood,Eggs
+SKU1588,0.5061,0.7712,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1590,0.0712,0.0715,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1593,0.1993,0.1982,1,1,1.0,Staples,Flour & Atta
+SKU1594,0.4858,1.2108,1,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1595,0.2192,0.2202,0,0,1.0,Personal Care,Hair Care
+SKU1596,0.3889,0.4205,0,0,1.0,Household,Kitchen Utility
+SKU1597,0.142,0.1443,0,0,1.0,Meat & Seafood,Poultry
+SKU1598,0.3261,0.2484,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1599,0.0708,0.0709,0,0,1.0,Baby & Pet,Baby Care
+SKU1602,0.1708,0.1735,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1604,0.1855,0.1517,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1605,0.1097,0.1101,0,0,1.0,Personal Care,Hair Care
+SKU1606,0.0498,0.0499,1,1,1.0,Household,Kitchen Utility
+SKU1608,0.0892,0.0628,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1609,0.0722,0.0723,1,1,1.0,Baby & Pet,Baby Food
+SKU1611,0.7257,0.8221,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1612,1.83,5.2234,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1615,0.1726,0.1733,1,1,1.0,Personal Care,Hair Care
+SKU1616,0.1748,0.1768,0,0,1.0,Household,Home Cleaning
+SKU1617,0.1233,0.1241,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1618,0.1692,0.1198,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1619,0.245,0.2408,0,0,1.0,Baby & Pet,Baby Care
+SKU1624,1.0891,2.127,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1626,0.157,0.1583,0,0,1.0,Household,Kitchen Utility
+SKU1628,0.0503,0.0379,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1629,0.127,0.1286,0,0,1.0,Baby & Pet,Baby Care
+SKU1630,0.0714,0.0717,1,1,1.0,Health & Wellness,First Aid
+SKU1632,0.4756,1.0572,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1634,0.4255,0.3597,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1635,0.0932,0.0933,0,0,1.0,Personal Care,Hair Care
+SKU1638,0.1527,0.1542,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1639,0.1599,0.158,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1640,0.1455,0.1478,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1642,0.6064,1.3232,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1643,0.3999,0.4123,0,0,1.0,Staples,Spices
+SKU1645,0.3211,0.3279,0,0,1.0,Personal Care,Oral Care
+SKU1646,0.1941,0.1941,0,0,1.0,Household,Home Cleaning
+SKU1647,0.4431,0.4548,0,0,1.0,Meat & Seafood,Eggs
+SKU1648,0.2607,0.1914,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1651,0.2699,0.2674,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1652,0.4006,0.4456,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1653,0.2888,0.3052,0,0,1.0,Staples,Flour & Atta
+SKU1655,0.2537,0.2546,0,0,1.0,Personal Care,Skin Care
+SKU1658,0.109,0.1097,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1659,0.0888,0.0892,1,1,1.0,Baby & Pet,Baby Food
+SKU1660,0.1088,0.1095,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1662,0.8234,1.6386,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1664,1.038,0.9862,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1665,0.1225,0.1212,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1667,0.0783,0.0784,1,1,1.0,Meat & Seafood,Eggs
+SKU1668,0.1007,0.1013,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1670,0.1214,0.1216,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1672,0.5908,1.3984,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1673,1.0505,1.1391,0,0,1.0,Staples,Flour & Atta
+SKU1674,0.4072,0.8252,0,1,2.0,Snacks & Beverages,Tea & Coffee
+SKU1675,0.1004,0.1007,0,0,1.0,Personal Care,Skin Care
+SKU1676,0.3492,0.352,0,0,1.0,Household,Laundry
+SKU1677,0.3977,0.4111,0,0,1.0,Meat & Seafood,Poultry
+SKU1680,0.109,0.1097,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1682,0.7512,1.7012,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1683,0.1241,0.1251,0,0,1.0,Staples,Pulses
+SKU1684,0.3838,0.3293,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1685,0.0722,0.0723,1,1,1.0,Personal Care,Skin Care
+SKU1686,0.1175,0.1227,0,0,1.0,Household,Laundry
+SKU1687,0.285,0.2956,0,0,1.0,Meat & Seafood,Eggs
+SKU1690,0.0498,0.0499,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1691,0.3111,0.3217,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1692,0.9133,1.0261,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1695,0.1279,0.1295,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1698,0.0603,0.0419,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1699,0.089,0.0895,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1702,1.0515,1.1546,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1703,0.2736,0.2752,0,0,1.0,Staples,Pulses
+SKU1704,0.8647,1.422,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1705,0.2606,0.2745,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1706,0.0832,0.0824,1,1,1.0,Household,Kitchen Utility
+SKU1707,0.0498,0.0499,1,1,1.0,Meat & Seafood,Eggs
+SKU1708,0.1241,0.162,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1709,0.0885,0.0887,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1711,1.1567,1.4255,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1712,0.9149,2.1288,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1713,0.0726,0.0729,1,1,1.0,Staples,Edible Oils
+SKU1715,0.066,0.0669,0,0,1.0,Personal Care,Skin Care
+SKU1716,0.4975,0.5337,0,1,1.0,Household,Kitchen Utility
+SKU1719,0.0881,0.0884,0,0,1.0,Baby & Pet,Baby Food
+SKU1725,0.2168,0.2082,1,1,1.0,Personal Care,Hair Care
+SKU1726,0.1704,0.1735,0,0,1.0,Household,Kitchen Utility
+SKU1728,0.1473,0.1047,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1730,0.2476,0.2563,0,0,1.0,Health & Wellness,Healthy Foods
+SKU1731,0.7979,0.9087,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1732,0.952,1.2115,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1733,0.0861,0.0863,0,0,1.0,Staples,Edible Oils
+SKU1736,0.1235,0.1243,0,0,1.0,Household,Kitchen Utility
+SKU1737,0.1791,0.1789,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1741,0.5149,0.5378,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1742,0.6515,0.846,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1745,0.1257,0.1272,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1746,0.1946,0.197,0,0,1.0,Household,Home Cleaning
+SKU1747,0.0498,0.0499,1,1,1.0,Meat & Seafood,Eggs
+SKU1749,0.0516,0.0556,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1750,0.235,0.2393,0,0,1.0,Health & Wellness,First Aid
+SKU1752,1.1014,1.3549,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1754,0.1418,0.2162,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1757,0.0862,0.0864,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1758,0.0862,0.1123,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1759,0.0994,0.1118,0,0,1.0,Baby & Pet,Baby Food
+SKU1761,0.1255,0.1245,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1763,0.1539,0.1557,0,0,1.0,Staples,Edible Oils
+SKU1766,0.2063,0.208,1,1,1.0,Household,Kitchen Utility
+SKU1767,0.11,0.1103,1,1,1.0,Meat & Seafood,Poultry
+SKU1768,0.2769,0.1945,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1769,0.0862,0.0864,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1773,0.1879,0.1815,1,1,1.0,Staples,Pulses
+SKU1774,2.5068,4.4896,0,0,1.5,Snacks & Beverages,Biscuits & Chocolates
+SKU1775,0.0738,0.074,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1777,0.2288,0.2296,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1778,0.0498,0.0349,1,1,0.7,Frozen Foods,Frozen Desserts
+SKU1779,0.0454,0.0461,1,1,1.0,Baby & Pet,Baby Food
+SKU1781,1.0749,1.2192,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1782,0.7921,0.9001,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1784,1.2604,1.1125,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1785,0.3322,0.4036,0,0,1.0,Personal Care,Skin Care
+SKU1787,0.0737,0.0741,0,0,1.0,Meat & Seafood,Eggs
+SKU1792,0.1604,0.3258,0,0,2.0,Dairy & Bakery,Bread & Bakery
+SKU1793,0.5468,0.5852,1,1,1.0,Staples,Edible Oils
+SKU1794,0.5132,0.439,1,0,0.8,Snacks & Beverages,Juices & Water
+SKU1795,0.1239,0.1235,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1796,0.0454,0.0461,1,1,1.0,Household,Laundry
+SKU1797,0.2556,0.2626,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1798,0.205,0.2082,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1799,0.2324,0.2393,0,0,1.0,Baby & Pet,Baby Food
+SKU1801,0.8709,0.9984,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1802,0.8473,0.9438,1,1,1.0,Dairy & Bakery,Curd & Paneer
+SKU1804,0.5173,1.1154,1,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1805,0.1946,0.197,0,0,1.0,Personal Care,Skin Care
+SKU1808,0.0862,0.1123,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1809,0.3854,0.3942,0,0,1.0,Baby & Pet,Baby Care
+SKU1810,0.2007,0.2046,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1811,1.1723,1.2887,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1812,1.7989,2.367,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1813,1.5625,1.6438,1,1,1.0,Staples,Edible Oils
+SKU1815,0.0454,0.0461,1,1,1.0,Personal Care,Oral Care
+SKU1816,0.4203,0.4253,1,1,1.0,Household,Kitchen Utility
+SKU1817,0.5763,0.6409,1,1,1.0,Meat & Seafood,Eggs
+SKU1818,0.2015,0.1606,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1819,0.1003,0.1006,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1820,0.0722,0.0723,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1824,1.0146,0.881,0,0,0.8,Snacks & Beverages,Soft Drinks
+SKU1827,0.1092,0.1124,0,0,1.0,Meat & Seafood,Eggs
+SKU1828,0.1708,0.1735,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1829,0.1036,0.1038,0,0,1.0,Baby & Pet,Baby Food
+SKU1830,0.0658,0.0649,1,1,1.0,Health & Wellness,First Aid
+SKU1835,0.1029,0.1018,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1837,0.1378,0.1395,0,0,1.0,Meat & Seafood,Poultry
+SKU1839,0.1775,0.1783,0,0,1.0,Baby & Pet,Baby Care
+SKU1841,0.7174,0.8093,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1842,0.7062,0.9626,1,1,1.2,Dairy & Bakery,Milk & Cream
+SKU1843,0.3457,0.3516,0,0,1.0,Staples,Spices
+SKU1844,0.2706,0.2238,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1845,0.1103,0.1114,0,0,1.0,Personal Care,Hair Care
+SKU1847,0.1006,0.1012,0,0,1.0,Meat & Seafood,Poultry
+SKU1848,0.4183,0.3087,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1849,0.0454,0.0461,1,1,1.0,Baby & Pet,Baby Care
+SKU1853,0.1233,0.1241,0,0,1.0,Staples,Flour & Atta
+SKU1855,0.2205,0.2224,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1859,0.1622,0.1625,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1861,2.1619,2.3732,1,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1863,0.1302,0.1312,1,1,1.0,Staples,Flour & Atta
+SKU1864,0.6381,1.444,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU1865,0.1775,0.1783,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1868,0.0861,0.1122,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1869,0.0785,0.0786,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1870,0.0861,0.0863,0,0,1.0,Health & Wellness,Wellness & Nutrition
+SKU1871,0.4836,0.49,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1872,0.314,0.4049,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1873,0.0721,0.0721,1,1,1.0,Staples,Rice & Grains
+SKU1874,1.1829,2.7438,0,2,2.0,Snacks & Beverages,Tea & Coffee
+SKU1875,0.1937,0.1949,0,0,1.0,Personal Care,Oral Care
+SKU1877,0.2342,0.2383,0,0,1.0,Meat & Seafood,Eggs
+SKU1878,0.1301,0.1704,1,1,1.3,Frozen Foods,Frozen Snacks
+SKU1879,0.047,0.0489,1,1,1.0,Baby & Pet,Pet Food & Care
+SKU1880,0.0498,0.0499,1,1,1.0,Health & Wellness,First Aid
+SKU1881,1.0301,1.1989,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1885,0.169,0.171,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1887,0.1167,0.1153,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1888,0.1848,0.1314,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1889,0.0658,0.0649,1,1,1.0,Baby & Pet,Baby Care
+SKU1890,0.0722,0.0723,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1891,0.8513,0.9307,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1893,0.5363,0.5521,1,1,1.0,Staples,Rice & Grains
+SKU1895,0.2645,0.2793,0,0,1.0,Personal Care,Oral Care
+SKU1898,0.2857,0.3017,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1899,0.0845,0.0849,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1900,0.0468,0.0473,1,1,1.0,Health & Wellness,Healthy Foods
+SKU1901,0.3166,0.3419,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1902,0.4577,0.6161,0,1,1.2,Dairy & Bakery,Milk & Cream
+SKU1905,0.7119,0.7514,0,0,1.0,Personal Care,Skin Care
+SKU1906,0.1017,0.102,0,0,1.0,Household,Kitchen Utility
+SKU1908,0.3962,0.293,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1909,0.0881,0.0884,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1911,2.5564,2.7874,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1912,1.2559,2.889,0,2,2.0,Dairy & Bakery,Bread & Bakery
+SKU1913,0.2439,0.251,0,0,1.0,Staples,Pulses
+SKU1915,0.5269,0.5871,0,0,1.0,Personal Care,Bath & Hygiene
+SKU1916,0.2534,0.2573,0,0,1.0,Household,Home Cleaning
+SKU1918,0.0712,0.0715,1,1,1.0,Frozen Foods,Frozen Vegetables
+SKU1919,0.142,0.1443,0,0,1.0,Baby & Pet,Baby Food
+SKU1921,0.5514,0.6316,0,0,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1922,0.7018,0.9732,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1923,0.2476,0.2537,0,0,1.0,Staples,Pulses
+SKU1927,0.1768,0.1795,0,0,1.0,Meat & Seafood,Poultry
+SKU1928,0.1754,0.2315,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1929,0.0704,0.0716,0,0,1.0,Baby & Pet,Baby Care
+SKU1930,0.0692,0.0692,1,1,1.0,Health & Wellness,Wellness & Nutrition
+SKU1931,0.196,0.1999,0,0,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1932,0.3945,0.4005,0,0,1.0,Dairy & Bakery,Curd & Paneer
+SKU1934,0.3149,0.6454,0,1,2.0,Snacks & Beverages,Packaged Snacks
+SKU1935,0.0708,0.0709,0,0,1.0,Personal Care,Hair Care
+SKU1937,0.0862,0.0864,0,0,1.0,Meat & Seafood,Eggs
+SKU1938,0.2406,0.2459,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1939,0.1523,0.1535,0,0,1.0,Baby & Pet,Baby Care
+SKU1943,0.4612,0.4976,0,0,1.0,Staples,Rice & Grains
+SKU1944,0.3685,0.7412,0,0,2.0,Snacks & Beverages,Tea & Coffee
+SKU1945,0.2106,0.2112,0,0,1.0,Personal Care,Hair Care
+SKU1947,0.0498,0.0499,1,1,1.0,Meat & Seafood,Fish & Seafood
+SKU1949,0.0708,0.0709,0,0,1.0,Baby & Pet,Pet Food & Care
+SKU1951,0.6979,0.7863,1,1,1.0,Fruits & Vegetables,Fresh Fruits
+SKU1953,0.2399,0.2418,0,0,1.0,Staples,Pulses
+SKU1955,0.3092,0.3149,0,0,1.0,Personal Care,Hair Care
+SKU1957,0.2629,0.2705,0,0,1.0,Meat & Seafood,Eggs
+SKU1958,0.2635,0.27,0,0,1.0,Frozen Foods,Frozen Vegetables
+SKU1961,1.7984,2.1461,1,1,1.0,Fruits & Vegetables,Fresh Vegetables
+SKU1962,0.865,1.9626,0,1,2.0,Dairy & Bakery,Bread & Bakery
+SKU1963,0.1527,0.1542,0,0,1.0,Staples,Pulses
+SKU1964,0.2564,0.5314,0,0,2.0,Snacks & Beverages,Packaged Snacks
+SKU1965,0.1099,0.1106,1,1,1.0,Personal Care,Bath & Hygiene
+SKU1967,0.0454,0.0461,1,1,1.0,Meat & Seafood,Eggs
+SKU1968,0.1528,0.1082,0,0,0.7,Frozen Foods,Frozen Desserts
+SKU1972,0.8714,1.1874,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1974,0.6925,0.6274,1,1,0.8,Snacks & Beverages,Juices & Water
+SKU1976,0.0518,0.0521,0,0,1.0,Household,Laundry
+SKU1977,0.0538,0.0533,0,0,1.0,Meat & Seafood,Fish & Seafood
+SKU1979,0.1301,0.1311,1,1,1.0,Baby & Pet,Baby Care
+SKU1980,0.2361,0.248,0,0,1.0,Health & Wellness,Healthy Foods
+SKU1981,1.3077,1.6419,0,1,1.0,Fruits & Vegetables,Leafy Greens
+SKU1984,0.4369,0.368,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1986,0.0516,0.0556,0,0,1.0,Household,Laundry
+SKU1987,0.0555,0.0785,1,1,1.0,Meat & Seafood,Eggs
+SKU1988,0.2706,0.363,0,0,1.3,Frozen Foods,Frozen Snacks
+SKU1991,1.471,1.5051,0,0,1.0,Fruits & Vegetables,Leafy Greens
+SKU1992,1.0406,1.4362,0,0,1.2,Dairy & Bakery,Milk & Cream
+SKU1994,0.4311,0.367,0,0,0.8,Snacks & Beverages,Juices & Water
+SKU1995,0.2055,0.239,0,0,1.0,Personal Care,Hair Care
+SKU1996,0.061,0.0632,0,0,1.0,Household,Kitchen Utility
+SKU1997,0.1007,0.1013,0,0,1.0,Meat & Seafood,Poultry
+SKU1999,0.2647,0.2752,0,0,1.0,Baby & Pet,Baby Care

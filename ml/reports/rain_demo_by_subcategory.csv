@@ -1,0 +1,36 @@
+subcategory,skus,units_dry,units_rain,restock_dry,restock_rain,multiplier,restock_added
+Bread & Bakery,44,33.81,76.72,8,39,2.0,31
+Tea & Coffee,25,18.9,41.75,4,24,2.0,20
+Packaged Snacks,27,15.3,32.58,6,23,2.0,17
+Milk & Cream,44,35.14,47.29,13,21,1.2,8
+Biscuits & Chocolates,21,15.07,24.97,5,12,1.5,7
+Flour & Atta,25,8.28,8.71,2,5,1.0,3
+Leafy Greens,44,32.4,35.71,11,14,1.0,3
+Frozen Snacks,38,5.78,7.75,16,18,1.3,2
+Curd & Paneer,40,30.2,33.11,9,11,1.0,2
+Spices,25,9.88,10.51,4,5,1.0,1
+Kitchen Utility,48,9.14,9.44,16,17,1.0,1
+Fresh Fruits,41,27.45,30.71,12,13,1.0,1
+Edible Oils,18,5.69,6.02,5,6,1.0,1
+Skin Care,28,5.9,6.2,6,7,1.0,1
+Baby Care,38,4.64,4.71,15,15,1.0,0
+Bath & Hygiene,34,6.08,6.3,13,13,1.0,0
+Baby Food,36,3.71,3.74,14,14,1.0,0
+Fish & Seafood,39,5.32,5.43,13,13,1.0,0
+Eggs,45,7.29,7.52,14,14,1.0,0
+Home Cleaning,28,5.24,5.41,10,10,1.0,0
+Healthy Foods,41,4.22,4.27,24,24,1.0,0
+Hair Care,34,5.3,5.45,12,12,1.0,0
+Frozen Vegetables,32,5.44,5.58,11,11,1.0,0
+Frozen Desserts,52,10.11,7.35,9,9,0.7,0
+Fresh Vegetables,35,25.61,28.72,12,12,1.0,0
+First Aid,32,3.57,3.62,21,21,1.0,0
+Oral Care,29,6.18,6.58,7,7,1.0,0
+Rice & Grains,20,5.6,5.9,6,6,1.0,0
+Pet Food & Care,47,5.93,6.0,13,13,1.0,0
+Laundry,36,5.58,5.72,15,15,1.0,0
+Poultry,40,8.03,8.36,12,12,1.0,0
+Wellness & Nutrition,45,4.77,4.82,22,22,1.0,0
+Pulses,24,6.41,6.71,2,2,1.0,0
+Juices & Water,18,10.68,9.4,7,5,0.8,-2
+Soft Drinks,27,14.62,12.78,7,5,0.8,-2

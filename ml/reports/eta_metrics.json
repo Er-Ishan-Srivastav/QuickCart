@@ -1,22 +1,25 @@
 {
   "note": "Metrics are on SYNTHETIC holdout labels, not real-world delivery accuracy.",
   "mean_baseline": {
-    "MAE_min": 6.429,
-    "RMSE_min": 8.493
+    "MAE_min": 2.279,
+    "RMSE_min": 3.059
   },
   "fallback_formula": {
-    "MAE_min": 2.348,
-    "RMSE_min": 3.255
+    "MAE_min": 0.762,
+    "RMSE_min": 1.058
   },
   "linear_regression": {
-    "MAE_min": 2.314,
-    "RMSE_min": 3.229
+    "MAE_min": 0.783,
+    "RMSE_min": 1.093
   },
   "hist_gradient_boosting": {
-    "MAE_min": 2.023,
-    "RMSE_min": 2.689
+    "MAE_min": 0.694,
+    "RMSE_min": 0.919
   },
   "n_train": 48000,
   "n_holdout": 12000,
-  "label_mean_min": 24.62
+  "label_mean_min": 8.38,
+  "share_labels_within_10min_dry": 0.807,
+  "share_labels_within_10min_rain": 0.672,
+  "sklearn_version": "1.10.0"
 }

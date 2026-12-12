@@ -1,0 +1,14 @@
+{
+  "calls": 5000,
+  "sequential": {
+    "p50_ms": 0.796,
+    "p95_ms": 1.047,
+    "p99_ms": 1.406
+  },
+  "concurrent_8_threads": {
+    "p50_ms": 0.822,
+    "p95_ms": 48.879,
+    "p99_ms": 84.931,
+    "throughput_per_s": 1102
+  }
+}

@@ -1,4 +1,5 @@
-import unittest, tempfile, os
+import unittest, tempfile, os, time
+import numpy as np
 from quickcart_ml.eta.inference import predict_eta, reload_models
 from quickcart_ml.eta.spec import ETA_FEATURES, fallback_eta, haversine_km
 from quickcart_ml.eta.synthetic import generate_eta_dataset
@@ -34,6 +35,30 @@ class EtaTests(unittest.TestCase):
             self.assertLess(m["hist_gradient_boosting"]["MAE_min"], m["mean_baseline"]["MAE_min"])
             r = predict_eta(REQ, model_path=path)
             self.assertFalse(r["used_fallback"]); self.assertGreater(r["predicted_delivery_minutes"], 0)
+
+    def test_numpy_and_python_numbers_accepted(self):
+        npy = {k: (np.int64(v) if isinstance(v, int) else np.float32(v)) for k, v in REQ.items()}
+        a = predict_eta(npy, model_path="/nonexistent"); b = predict_eta(REQ, model_path="/nonexistent")
+        self.assertAlmostEqual(a["predicted_delivery_minutes"], b["predicted_delivery_minutes"], places=1)
+        with self.assertRaises(ValueError): predict_eta({**REQ, "distinct_items": np.bool_(True)}, model_path="/nonexistent")
+
+    def test_failed_model_load_is_retried(self):
+        from quickcart_ml.common.cache import ModelCache
+        calls = []; c = ModelCache(retry_seconds=0.05)
+        def loader(p):
+            calls.append(p)
+            if len(calls) == 1: raise FileNotFoundError(p)
+            return "model"
+        self.assertIsNone(c.get("x", loader)); self.assertIsNone(c.get("x", loader)); self.assertEqual(len(calls), 1)   # within backoff
+        time.sleep(0.06); self.assertEqual(c.get("x", loader), "model"); self.assertEqual(c.get("x", loader), "model"); self.assertEqual(len(calls), 2)
+
+    def test_labels_match_10_minute_promise(self):
+        d = generate_eta_dataset(20000, 3); dry = d[d.rainfall_mm == 0]; rain = d[d.rainfall_mm >= 25]
+        self.assertTrue(5 < d.delivery_minutes.mean() < 11)
+        self.assertGreater((dry.delivery_minutes <= 10).mean(), 0.7)
+        self.assertLess((rain.delivery_minutes <= 10).mean(), (dry.delivery_minutes <= 10).mean() - 0.1)
+        typical = {**REQ, "distance_store_to_customer_km": 1.5, "rider_to_store_km": 0.5, "store_active_orders": 2}
+        self.assertLess(predict_eta(typical, model_path="/nonexistent")["predicted_delivery_minutes"], 11)
 
     def test_haversine(self):
         self.assertAlmostEqual(haversine_km(19.0, 72.8, 19.0, 72.8), 0.0)

@@ -1,0 +1,13 @@
+{
+  "store": "DS001",
+  "forecast_time": "2026-12-11 18:00",
+  "scenario": "rain-surge",
+  "fixture_available_stock_fraction_of_max": 0.35,
+  "total_restock_units_dry": 376,
+  "total_restock_units_rain": 470,
+  "skus_to_restock_dry": 375,
+  "skus_to_restock_rain": 446,
+  "eta_minutes_dry_queue3": 8.99,
+  "eta_minutes_rain12mmh_queue5": 12.29,
+  "note": "Rain surge multipliers are a labelled SCENARIO assumption (config/rain_scenario.json), not learned from data."
+}

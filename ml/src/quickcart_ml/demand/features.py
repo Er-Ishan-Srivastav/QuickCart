@@ -24,7 +24,7 @@ def build_features(h: History, p: np.ndarray, t: np.ndarray, context_override: d
     win = lambda a: C[p, a + HORIZON_HOURS] - C[p, a]
     sw = np.stack([win(t - 24 * k) for k in range(1, 8)])
     f = pd.DataFrame({
-        "hour": t % 24, "dow": dates.day_of_week.to_numpy(),
+        "hour": t % 24, "dow": dates.dayofweek.to_numpy(),
         "weekend_flag": ctx["weekend_flag"].to_numpy(), "precpt": ctx["precpt"].to_numpy(), "rain_flag": ctx["rain_flag"].to_numpy(),
         "avg_temperature": ctx["avg_temperature"].to_numpy(), "festival_flag": ctx["festival_flag"].to_numpy(),
         "holiday_flag": ctx["holiday_flag"].to_numpy(), "activity_flag": ctx["activity_flag"].to_numpy(),
@@ -38,8 +38,10 @@ def build_features(h: History, p: np.ndarray, t: np.ndarray, context_override: d
     return f[FEATURES].astype("float32")
 
 
-def build_target(h: History, p, t) -> np.ndarray:
+def build_target(h: History, p, t, recovered: bool = True) -> np.ndarray:
+    """Units in the next 4h. recovered=True: stockout-corrected estimate (training target); False: observed (censored) sales."""
     p = np.asarray(p); t = np.asarray(t)
     if t.size and t.max() + HORIZON_HOURS > h.T:
         raise ValueError("target window extends past available history")
-    return (h.cum_sales[p, t + HORIZON_HOURS] - h.cum_sales[p, t]).astype(np.float32)
+    C = h.cum_rec if recovered else h.cum_sales
+    return (C[p, t + HORIZON_HOURS] - C[p, t]).astype(np.float32)
