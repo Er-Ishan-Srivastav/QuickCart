@@ -180,6 +180,9 @@ def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_referenc
                                 "window_start": start, "window_end": end})
         pipe.expire(key, 86400)
 
+    # Timestamp the completed Spark aggregation batch for the Redis health
+    # record. This must exist before the Redis pipeline is executed.
+    processed_at = datetime.now(timezone.utc).isoformat()
     health_updates = {
         "last_batch_id": str(batch_id),
         "last_batch_at": processed_at,
