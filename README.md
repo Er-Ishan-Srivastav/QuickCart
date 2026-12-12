@@ -134,3 +134,41 @@ Example order:
 ## Important limitation
 
 This is a first integrated implementation, not yet a validated production/hackathon-scale system. The following still require runtime verification in Docker: Kafka KRaft cluster startup, Spark connector execution, failure recovery, end-to-end p95 instrumentation, the 5k/sec sustained test, and the frontend production build. Redis/Kafka/Spark/Docker are not installed in the authoring runtime, so passing Python unit tests alone does not establish end-to-end performance. Do not claim any target is achieved until a measured run is recorded.
+## Saarthi live telemetry and acceptance runs
+
+QuickCart includes an opt-in Saarthi beacon. It sends the grader's `hack_beacon` payload every 10 seconds from a separate Compose service. The beacon reads measured counters and histograms; it never substitutes target values or marks a check passed locally.
+
+1. In the Saarthi interface, create a beacon key and copy it immediately.
+2. Put the generated key and the grader publishable `apikey` into the local `.env` as `SAARTHI_BEACON_KEY` and `SAARTHI_API_KEY`. Never commit either value. Keep `SAARTHI_HACK=1` and `SAARTHI_TEAM=5`.
+3. Start the normal QuickCart core services, Spark streaming, UI and batch outputs. Run `make batch` after Bronze data exists to populate actual Gold row and data-quality counters.
+4. Start telemetry with `make beacon`. Inspect beacon state at `GET /api/v1/ops/saarthi` or with `docker compose -f infra/docker-compose.yml --profile grading logs -f saarthi-beacon`.
+
+### Beacon metric definitions
+
+- `sim_eps`: rate of simulator records acknowledged by Kafka (API-mode accepted orders are counted as simulator-generated events; their Kafka ACK is counted separately in `produced_total`).
+- `kafka_eps`: broker-acknowledged event rate across the outbox publisher and simulator producers.
+- `partitions`: minimum actual partition count across the five required topics.
+- `stream_eps`: rate of valid, deduplicated events handled by the Spark aggregation microbatches and written to the Redis hot store.
+- `lag`: operational Kafka consumer-group lag reported by the consumer.
+- `hot_writes_ps`: Redis mutating command invocations/sec from INFO commandstats; each Lua EVAL/EVALSHA is counted as one command invocation.
+- `ai_scored_ps` and `ai_p95_ms`: successful order ETA scoring count rate and nearest-rank P95 from the API's rolling latency sample.
+- `e2e_p95_ms`: rolling P95 of Spark microbatch event-time-to-Redis-write latency estimates. This is based on event timestamps and batch observations, not browser display latency.
+- `ws_clients`: active WebSocket clients tracked in Redis with expiry.
+- `gold_rows` and `dq_checks`: persisted Gold output row totals and passed data-quality checks from the historical/live batch jobs.
+- `produced_total` and `processed_total`: cumulative broker-acknowledged produced records and Spark Bronze records written.
+
+### Event simulator modes
+
+- `api`: exercises order orchestration, inventory reservation, and ETA scoring.
+- `kafka`: publishes canonical `order_event`, `inventory_event`, and `rider_location` messages directly for stream-throughput acceptance. It supports late events (default 2%, up to 10 minutes), duplicate sends (default 1%), and harmless measurement-noise fields (default 2%). Late events are kept within the configured 15-minute Spark watermark by default.
+
+Run the stages only after Redis, Kafka, Spark streaming and the beacon are up:
+
+```bash
+make sim100
+make sim1000
+# Run only after checking machine capacity; this is a 10-minute load test.
+make sim5000
+```
+
+The 100 EPS, 1,000 EPS, and 5,000 EPS commands are load tests, not pre-filled success claims. A stage is achieved only when the beacon reports sustained measured rates and the relevant latency, lag, and recovery criteria pass. The 5,000 EPS test can saturate local Docker resources; monitor broker, Spark and Redis health. Run broker/worker failure injection separately and verify produced event IDs against processed/hot-store records before claiming no-loss recovery.
