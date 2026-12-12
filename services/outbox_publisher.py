@@ -34,8 +34,13 @@ def main():
     )
 
     def acknowledge(message_id: str):
-        r.xack(STREAM, GROUP, message_id)
-        r.incr("qc:metrics:kafka_published")
+        # Count only after Kafka has acknowledged the record. Keep XACK and
+        # telemetry updates atomic so the counters cannot diverge on Redis errors.
+        pipe = r.pipeline(transaction=True)
+        pipe.xack(STREAM, GROUP, message_id)
+        pipe.incr("qc:metrics:kafka_published")
+        pipe.incr("qc:telemetry:produced_total")
+        pipe.execute()
 
     while True:
         messages = []
