@@ -150,7 +150,7 @@ services:
 
   simulator:
     build: {context: .., dockerfile: infra/Dockerfile.api}
-    command: ["python", "simulator/quickcart_simulator.py", "--rate", "${SIMULATOR_RATE_PER_SEC:-2}"]
+    command: ["python", "simulator/quickcart_simulator.py", "--mode", "${SIMULATOR_MODE:-api}", "--rate", "${SIMULATOR_RATE_PER_SEC:-2}"]
     environment:
       REDIS_URL: redis://redis:6379/0
       KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
@@ -224,6 +224,30 @@ services:
     depends_on: [api]
     profiles: [ui]
     restart: unless-stopped
+
+  saarthi-beacon:
+    build: {context: .., dockerfile: infra/Dockerfile.api}
+    command: ["python", "-m", "services.saarthi_beacon"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
+      DATA_LAKE_DIR: /app/data/lake
+      SAARTHI_BEACON_URL: "${SAARTHI_BEACON_URL:-https://cdefohsbowuuafbohiyc.supabase.co/functions/v1/coding-grader}"
+      SAARTHI_API_KEY: "${SAARTHI_API_KEY:-}"
+      SAARTHI_BEACON_KEY: "${SAARTHI_BEACON_KEY:-}"
+      SAARTHI_HACK: "${SAARTHI_HACK:-1}"
+      SAARTHI_TEAM: "${SAARTHI_TEAM:-5}"
+      SAARTHI_BEACON_INTERVAL_SECONDS: "${SAARTHI_BEACON_INTERVAL_SECONDS:-10}"
+      SAARTHI_TIMEOUT_SECONDS: "${SAARTHI_TIMEOUT_SECONDS:-5}"
+    volumes: ["../data:/app/data"]
+    depends_on:
+      redis: {condition: service_healthy}
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+      topic-init: {condition: service_completed_successfully}
+    profiles: [grading]
+    restart: "no"
 
 volumes:
   redis_data:
