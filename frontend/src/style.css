@@ -137,3 +137,9 @@
 @media(max-width:560px) {
   .view-nav { margin-left: 0; }
 }
+
+
+.columns.customer-only,
+.columns.ops-only {
+  grid-template-columns: minmax(0, 1fr);
+}
