@@ -164,8 +164,16 @@ def make_kafka_event(kind, stores, by_store, sku_by_id, rng, late_rate, late_max
     )
 
 
+def target_event_count(rate, duration):
+    """Return an integer event target for a finite-duration simulator run."""
+    if duration <= 0:
+        return None
+    # rate is a float argparse value; keep the loop bound integral for range().
+    return max(1, int(rate * duration))
+
+
 def run_kafka_mode(args, stores, by_store, sku_by_id, producer, counters, rng):
-    target = args.rate * args.duration if args.duration else None
+    target = target_event_count(args.rate, args.duration)
     generated = 0
     start = time.monotonic()
     last_flush = start
@@ -256,7 +264,7 @@ def run_api_mode(args, stores, by_store, sku_by_id, producer, counters, rng):
     last_rider_poll = 0.0
     accepted = 0
     start = time.monotonic()
-    target = args.rate * args.duration if args.duration else None
+    target = target_event_count(args.rate, args.duration)
     generated = 0
     last_flush = start
 
