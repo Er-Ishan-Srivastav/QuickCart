@@ -11,6 +11,10 @@ help:
 	@echo "batch       Run historical Bronze/Silver/Gold batch pipeline"
 	@echo "train       Train ETA and 4-hour demand models (local Python env)"
 	@echo "test        Run Python unit tests"
+	@echo "beacon      Start the Saarthi telemetry beacon (requires .env keys)"
+	@echo "sim100      Run the Kafka simulator at 100 EPS for 1 minute"
+	@echo "sim1000     Run the Kafka simulator at 1,000 EPS for 5 minutes"
+	@echo "sim5000     Run the Kafka simulator at 5,000 EPS for 10 minutes"
 	@echo "down        Stop containers but retain persistent volumes"
 	@echo "clean       Remove containers and persistent volumes (destructive)"
 
@@ -54,3 +58,15 @@ down:
 
 clean:
 	$(COMPOSE) down -v
+
+beacon:
+	$(COMPOSE) --profile grading up -d --build saarthi-beacon
+
+sim100:
+	$(COMPOSE) --profile demo run --rm --no-deps simulator python simulator/quickcart_simulator.py --mode kafka --rate 100 --duration 60
+
+sim1000:
+	$(COMPOSE) --profile demo run --rm --no-deps simulator python simulator/quickcart_simulator.py --mode kafka --rate 1000 --duration 300
+
+sim5000:
+	$(COMPOSE) --profile demo run --rm --no-deps simulator python simulator/quickcart_simulator.py --mode kafka --rate 5000 --duration 600
