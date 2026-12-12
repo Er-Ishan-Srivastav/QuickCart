@@ -48,7 +48,7 @@ def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_referenc
                 "event_type": row.event_type or "",
                 "reason": row.validation_error or "schema_validation_failed",
                 "raw_json": row.raw_json or "",
-            })
+            }, maxlen=10000, approximate=True)
         pipe.incrby("qc:metrics:stream_validation_failures", invalid_count)
         pipe.execute()
         dlq.close()
