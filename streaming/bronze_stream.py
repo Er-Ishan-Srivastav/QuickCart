@@ -25,6 +25,7 @@ def write_microbatch(batch_df, batch_id):
         pipe = client.pipeline(transaction=True)
         pipe.set(marker, "1", ex=7 * 86400)
         pipe.incrby("qc:metrics:spark_processed", count)
+        pipe.incrby("qc:telemetry:processed_total", count)
         pipe.set("qc:metrics:spark_last_batch_id", batch_id)
         bucket = int(__import__("time").time())
         rate_key = f"qc:metrics:events:{bucket}"
