@@ -46,9 +46,29 @@ Replace `<OWNER>` with the GitHub account or organisation that owns the reposito
 git clone https://github.com/<OWNER>/QuickCart-Team5.git
 cd QuickCart-Team5
 git fetch origin
-# Check out the branch assigned to you from the ownership table below.
-git switch --track origin/feature/<your-owner>-<module>
 ```
+
+Then check out the exact branch assigned to you:
+
+| Member | Command |
+|---|---|
+| Ishan | `git switch --track origin/feature/ishan-platform-order` |
+| Siddhi | `git switch --track origin/feature/siddhi-streaming` |
+| Rutik | `git switch --track origin/feature/rutik-batch-etl` |
+| Ankita | `git switch --track origin/feature/ankita-ml` |
+| Harsh | `git switch --track origin/feature/harsh-fullstack` |
+| Kshitij | `git switch --track origin/feature/kshitij-qa` |
+
+## Set your commit identity (each member, once per clone)
+
+The starter's two setup commits use a neutral local placeholder identity. Set your own Git identity before making your first personal commit:
+
+```bash
+git config user.name "Your Full Name"
+git config user.email "your-verified-github-email-or-noreply-address"
+```
+
+Use an email associated with your GitHub account (or its GitHub-provided noreply address) if you want your commits attributed to your profile.
 
 ## Daily/continuous work loop
 

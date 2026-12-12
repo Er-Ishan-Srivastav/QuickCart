@@ -27,8 +27,12 @@ data/raw/*
 !data/raw/README.md
 data/processed/*
 !data/processed/README.md
-data/lake/**
-!data/lake/**/.gitkeep
+data/lake/bronze/*
+!data/lake/bronze/.gitkeep
+data/lake/silver/*
+!data/lake/silver/.gitkeep
+data/lake/gold/*
+!data/lake/gold/.gitkeep
 
 # Local logs and temporary outputs
 logs/
