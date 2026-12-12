@@ -110,3 +110,30 @@
     text-align: left;
   }
 }
+
+
+.view-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.view-nav a {
+  color: #b8c8df;
+  text-decoration: none;
+  border: 1px solid #293b58;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #0c1627;
+}
+.view-nav a:hover {
+  color: #eef5ff;
+  border-color: #6864f2;
+  background: #18284b;
+}
+@media(max-width:560px) {
+  .view-nav { margin-left: 0; }
+}
