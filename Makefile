@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help up down logs ps bootstrap stream simulator ui batch train test lint clean
+.PHONY: help up down logs ps bootstrap stream simulator ui batch train test lint clean beacon sim100 sim1000 sim5000
 
 help:
 	@echo "up          Build and start core services, Kafka topics and API"
