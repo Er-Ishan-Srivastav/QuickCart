@@ -192,6 +192,7 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
       REDIS_URL: redis://redis:6379/0
+      DATASET_DIR: /app/data/raw/quickcart_freshretailnet_reference_dataset
       SPARK_AGG_CHECKPOINT_DIR: /app/data/checkpoints/aggregations
     volumes:
       - ../data:/app/data
@@ -216,6 +217,19 @@ services:
       - ../batch:/app/batch
     profiles: [batch]
     restart: "no"
+
+  batch-scheduler:
+    build: {context: .., dockerfile: infra/Dockerfile.spark}
+    command: ["python", "-m", "batch.scheduler"]
+    environment:
+      DATASET_DIR: /app/data/raw/quickcart_freshretailnet_reference_dataset
+      DATA_LAKE_DIR: /app/data/lake
+      BATCH_INTERVAL_SECONDS: "${BATCH_INTERVAL_SECONDS:-86400}"
+      BATCH_RUN_ON_START: "${BATCH_RUN_ON_START:-true}"
+    volumes:
+      - ../data:/app/data
+    profiles: [scheduler]
+    restart: unless-stopped
 
   frontend:
     build: {context: .., dockerfile: frontend/Dockerfile}
