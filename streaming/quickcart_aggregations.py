@@ -123,20 +123,7 @@ def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_referenc
     funnel_rows = funnel.collect()
     inventory_rows = inventory.collect()
 
-    # Estimate event-time-to-hot-store latency for this microbatch. The sample
-    # timestamp is captured after Spark aggregations are collected and just
-    # before the Redis write transaction.
-    processed_at = datetime.now(timezone.utc).isoformat()
     batch_count = batch_df.count()
-    latency_df = (batch_df
-        .withColumn("_observed_at", F.lit(processed_at).cast("timestamp"))
-        .withColumn("_e2e_ms", F.greatest(
-            F.lit(0.0),
-            (F.col("_observed_at").cast("double") - F.col("event_time").cast("double")) * 1000.0,
-        )))
-    e2e_quantiles = latency_df.approxQuantile("_e2e_ms", [0.95], 0.01)
-    e2e_p95_ms = float(e2e_quantiles[0]) if e2e_quantiles else 0.0
-
     redis_client = Redis.from_url(REDIS_URL, decode_responses=True)
     marker = f"qc:spark:agg:batch:{batch_id}"
     if redis_client.exists(marker):
@@ -205,10 +192,25 @@ def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_referenc
     pipe.incrby("qc:metrics:spark_aggregation_batches", 1)
     pipe.incrby("qc:metrics:spark_aggregation_windows", len(store_rows) + len(sku_rows) + len(funnel_rows) + len(inventory_rows))
     pipe.incrby("qc:telemetry:stream_processed_total", batch_count)
-    if e2e_p95_ms > 0:
-        pipe.lpush("qc:metrics:e2e_hotstore_p95_ms", round(e2e_p95_ms, 2))
-        pipe.ltrim("qc:metrics:e2e_hotstore_p95_ms", 0, 499)
     pipe.execute()
+
+    # Capture event-time-to-hot-store latency only after the Redis transaction
+    # has committed. This is a processing-to-hot-store P95 estimate, not UI lag.
+    hot_store_written_at = datetime.now(timezone.utc).isoformat()
+    latency_df = (batch_df
+        .withColumn("_observed_at", F.lit(hot_store_written_at).cast("timestamp"))
+        .withColumn("_e2e_ms", F.greatest(
+            F.lit(0.0),
+            (F.col("_observed_at").cast("double") - F.col("event_time").cast("double")) * 1000.0,
+        )))
+    e2e_quantiles = latency_df.approxQuantile("_e2e_ms", [0.95], 0.01)
+    e2e_p95_ms = float(e2e_quantiles[0]) if e2e_quantiles else 0.0
+    if e2e_p95_ms > 0:
+        latency_pipe = redis_client.pipeline(transaction=True)
+        latency_pipe.lpush("qc:metrics:e2e_hotstore_p95_ms", round(e2e_p95_ms, 2))
+        latency_pipe.ltrim("qc:metrics:e2e_hotstore_p95_ms", 0, 499)
+        latency_pipe.execute()
+
     redis_client.close()
     print(json.dumps({"batch_id": batch_id, "store_windows": len(store_rows), "sku_windows": len(sku_rows),
                       "funnel_windows": len(funnel_rows), "inventory_windows": len(inventory_rows)}), flush=True)
