@@ -17,6 +17,7 @@ BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka1:9092,kafka2:9092,kafka3
 TOPICS = os.getenv("KAFKA_TOPICS", "order_event,order_status,inventory_event")
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 CHECKPOINT = os.getenv("SPARK_AGG_CHECKPOINT_DIR", "/app/data/checkpoints/aggregations")
+DATASET_DIR = os.getenv("DATASET_DIR", "/app/data/raw/quickcart_freshretailnet_reference_dataset")
 
 ITEMS_SCHEMA = T.ArrayType(T.StructType([
     T.StructField("sku_id", T.StringType(), True),
@@ -30,7 +31,7 @@ def _window_fields(row):
     return start.isoformat(), end.isoformat(), start.timestamp()
 
 
-def write_microbatch(batch_df, batch_id: int):
+def write_microbatch(batch_df, batch_id: int, store_reference=None, sku_reference=None):
     if batch_df.rdd.isEmpty():
         return
 
@@ -44,22 +45,53 @@ def write_microbatch(batch_df, batch_id: int):
         else:
             latest_event_time = latest_event_time.astimezone(timezone.utc)
 
-    store_orders = (batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id")
+    enriched = batch_df
+    if store_reference is not None:
+        enriched = enriched.join(F.broadcast(store_reference), "store_id", "left")
+
+    store_orders = (enriched.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
+        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "store_name")
         .agg(F.countDistinct("order_id").alias("orders"), F.sum("cart_value").alias("revenue_inr")))
-    sku_orders = (batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
-        .select("event_time", "store_id", "order_id", F.explode("items").alias("item"))
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", F.col("item.sku_id").alias("sku_id"))
+
+    sku_lines = (enriched.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
+        .select("event_time", "store_id", "store_name", "order_id", F.explode("items").alias("item")))
+    if sku_reference is not None:
+        sku_lines = sku_lines.join(
+            F.broadcast(sku_reference),
+            F.col("item.sku_id") == F.col("ref_sku_id"),
+            "left",
+        )
+    else:
+        sku_lines = (sku_lines
+            .withColumn("product_name", F.lit(None).cast("string"))
+            .withColumn("category", F.lit(None).cast("string")))
+    sku_orders = (sku_lines
+        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "store_name",
+                 F.col("item.sku_id").alias("sku_id"), "product_name", "category")
         .agg(F.sum(F.col("item.quantity")).alias("units_sold"), F.countDistinct("order_id").alias("order_lines")))
-    funnel = (batch_df.filter(
+
+    funnel = (enriched.filter(
             (F.col("store_id").isNotNull())
             & ((F.col("topic") == "order_event") | ((F.col("topic") == "order_status") & F.col("status").isNotNull()))
         )
         .withColumn("funnel_status", F.when(F.col("topic") == "order_event", F.lit("placed")).otherwise(F.col("status")))
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "funnel_status")
+        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "store_name", "funnel_status")
         .agg(F.countDistinct("order_id").alias("orders")))
-    inventory = (batch_df.filter((F.col("topic") == "inventory_event") & F.col("store_id").isNotNull() & F.col("sku_id").isNotNull())
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "sku_id", "reason")
+
+    inventory_input = enriched
+    if sku_reference is not None:
+        inventory_input = inventory_input.join(
+            F.broadcast(sku_reference.withColumnRenamed("ref_sku_id", "inventory_ref_sku_id")),
+            F.col("sku_id") == F.col("inventory_ref_sku_id"),
+            "left",
+        )
+    else:
+        inventory_input = (inventory_input
+            .withColumn("product_name", F.lit(None).cast("string"))
+            .withColumn("category", F.lit(None).cast("string")))
+    inventory = (inventory_input.filter((F.col("topic") == "inventory_event") & F.col("store_id").isNotNull() & F.col("sku_id").isNotNull())
+        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "store_name",
+                 "sku_id", "product_name", "category", "reason")
         .agg(F.sum("quantity_delta").alias("quantity_delta"), F.count("event_id").alias("events")))
 
     store_rows = store_orders.collect()
@@ -93,7 +125,8 @@ def write_microbatch(batch_df, batch_id: int):
         key = f"qc:stream:store:{row.store_id}:orders_5m:{start}"
         pipe.hincrby(key, "orders", int(row.orders or 0))
         pipe.hincrby(key, "revenue_paise", int(round(float(row.revenue_inr or 0) * 100)))
-        pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
+        pipe.hset(key, mapping={"store_id": row.store_id, "store_name": row.store_name or "",
+                                "window_start": start, "window_end": end})
         pipe.expire(key, 86400)
         zkey = f"qc:stream:store:{row.store_id}:order_windows"
         pipe.zadd(zkey, {start: score})
@@ -105,6 +138,9 @@ def write_microbatch(batch_df, batch_id: int):
         pipe.hincrby(key, "units_sold", int(row.units_sold or 0))
         pipe.hincrby(key, "order_lines", int(row.order_lines or 0))
         pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id,
+                                "store_name": row.store_name or "",
+                                "product_name": row.product_name or "",
+                                "category": row.category or "",
                                 "window_start": start, "window_end": end})
         pipe.expire(key, 86400)
 
@@ -116,7 +152,8 @@ def write_microbatch(batch_df, batch_id: int):
         start, end, _ = _window_fields(row)
         key = f"qc:stream:store:{row.store_id}:funnel:{start}"
         pipe.hincrby(key, row.funnel_status, int(row.orders or 0))
-        pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
+        pipe.hset(key, mapping={"store_id": row.store_id, "store_name": row.store_name or "",
+                                "window_start": start, "window_end": end})
         pipe.expire(key, 86400)
 
     for row in inventory_rows:
@@ -126,6 +163,9 @@ def write_microbatch(batch_df, batch_id: int):
         pipe.hincrby(key, "events", int(row.events or 0))
         pipe.hincrby(key, f"reason:{row.reason or 'unknown'}", int(row.events or 0))
         pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id,
+                                "store_name": row.store_name or "",
+                                "product_name": row.product_name or "",
+                                "category": row.category or "",
                                 "window_start": start, "window_end": end})
         pipe.expire(key, 86400)
 
@@ -183,7 +223,16 @@ def main():
         .withWatermark("event_time", "15 minutes")
         .dropDuplicates(["event_id"]))
 
-    query = (parsed.writeStream.foreachBatch(write_microbatch)
+    store_reference = (spark.read.option("header", True).csv(f"{DATASET_DIR}/dark_stores.csv")
+        .select("store_id", "store_name").dropDuplicates(["store_id"]))
+    sku_reference = (spark.read.option("header", True).csv(f"{DATASET_DIR}/sku_catalogue.csv")
+        .select("sku_id", "product_name", "category").dropDuplicates(["sku_id"])
+        .withColumnRenamed("sku_id", "ref_sku_id"))
+
+    def process_microbatch(batch_df, batch_id):
+        write_microbatch(batch_df, batch_id, store_reference, sku_reference)
+
+    query = (parsed.writeStream.foreachBatch(process_microbatch)
         .option("checkpointLocation", CHECKPOINT)
         .outputMode("append").start())
 
