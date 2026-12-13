@@ -54,7 +54,7 @@ def ensure_topics(brokers: str) -> None:
 
 def publish_events(
     data_dir: str,
-    brokers: str = "localhost:9094",
+    brokers: str = "localhost:9092",
     events_per_second: float = 5.0,
     duration_seconds: int = 60,
     seed: int = 42,
