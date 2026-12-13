@@ -1,0 +1,140 @@
+/* QuickCart Cloud Visual Identity & Enhanced Readability */
+:root {
+  --qc-emerald: #10b981;
+  --qc-amber: #f59e0b;
+  --qc-cyan: #06b6d4;
+}
+
+body {
+  font-size: 15px !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Give sidebar breathing room for larger typography */
+.sidebar, aside {
+  min-width: 264px;
+}
+
+.qc-hero-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 24px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 8% 15%, rgba(16, 185, 129, 0.16), transparent 44%),
+    radial-gradient(circle at 92% 85%, rgba(245, 158, 11, 0.14), transparent 45%),
+    linear-gradient(135deg, rgba(14, 23, 44, 0.96), rgba(10, 17, 34, 0.98));
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.qc-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 52%;
+}
+
+.qc-hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qc-bolt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.qc-region-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #6ee7b7;
+}
+
+.qc-hero-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #f8fafc;
+  letter-spacing: -0.015em;
+}
+
+.qc-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qc-cat-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.qc-hero-graphic {
+  flex: 0 1 460px;
+  max-width: 470px;
+  min-width: 320px;
+}
+
+@media (max-width: 1120px) {
+  .qc-hero-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .qc-hero-graphic {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Full-bleed widescreen polish (removes narrow centered side gutters) */
+.app-shell, .shell, .layout, .main-content, .content-wrap, .page-wrap, .workspace, main > div {
+  max-width: 1760px !important;
+}
+
+.main, main {
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+}
+
+/* Calm indigo/slate pill when external grader beacon is intentionally in standby */
+.pill.standby, .status-pill.standby, .tag.standby {
+  color: #a5b4fc !important;
+  background: rgba(99, 102, 241, 0.14) !important;
+  border-color: rgba(129, 140, 248, 0.36) !important;
+}
+
+/* Storefront grocery visual accent bar */
+.qc-sku-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+  margin-bottom: 4px;
+}

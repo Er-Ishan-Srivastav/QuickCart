@@ -1,4 +1,6 @@
+/* QC_FONT_SCALE_V1 */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QuickCartLogoMark, QuickCartHeroBanner } from './components/QuickCartBrand';
 import {
   Activity,
   AlertTriangle,
@@ -109,6 +111,20 @@ function statusTagClass(status) {
   if (status === 'rider_assigned' || status === 'picked_up') return 'info';
   return 'warn';
 }
+
+const QC_CAT_EMOJI = (cat = '') => {
+  const c = String(cat).toLowerCase();
+  if (c.includes('fruit') || c.includes('veg')) return '🥬';
+  if (c.includes('dairy') || c.includes('bakery')) return '🥛';
+  if (c.includes('staple') || c.includes('rice') || c.includes('oil')) return '🌾';
+  if (c.includes('snack') || c.includes('bev') || c.includes('tea')) return '☕';
+  if (c.includes('meat') || c.includes('sea')) return '🐟';
+  if (c.includes('frozen')) return '🧊';
+  if (c.includes('baby') || c.includes('pet')) return '🍼';
+  if (c.includes('health') || c.includes('personal')) return '🧴';
+  if (c.includes('house')) return '🧼';
+  return '🛒';
+};
 
 export default function App() {
   const [tab, setTab] = useState('overview');
@@ -461,7 +477,7 @@ export default function App() {
     <div className="saas-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark"><Zap size={20} /></div>
+          <QuickCartLogoMark size={42} />
           <div>
             <div className="brand-title">QuickCart Cloud</div>
             <div className="brand-sub">Team 5 · Autonomous Ops OS</div>
@@ -569,10 +585,10 @@ export default function App() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
                 {isStorm ? <CloudLightning size={20} color="#fb7185" /> : <CloudRain size={20} color="#38bdf8" />}
                 <div>
-                  <b style={{ fontSize: 13.5 }}>
+                  <b style={{ fontSize: 15.5 }}>
                     {isStorm ? 'DISRUPTIVE CLIMATE SAFETY HALT ACTIVE' : 'HEAVY MONSOON ETA SURGE ACTIVE'}
                   </b>
-                  <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>{climate.advisory}</div>
+                  <div style={{ fontSize: 14, color: '#cbd5e1', marginTop: 2 }}>{climate.advisory}</div>
                 </div>
               </div>
               <button className="icon-btn" onClick={() => setClimateMode('clear')}>Restore Clear Skies</button>
@@ -589,6 +605,7 @@ export default function App() {
           {/* TAB 1: EXECUTIVE OPS */}
           {tab === 'overview' && (
             <div className="view-enter">
+              <QuickCartHeroBanner />
               <div className="kpi-grid">
                 <div className="kpi-card" style={{ '--accent': '#6366f1' }}>
                   <div className="kpi-top"><span>Active Orders</span><ShoppingCart size={14} /></div>
@@ -662,7 +679,7 @@ export default function App() {
                       <div className="card-eyebrow">WORKFLOW OUTCOME MIX</div>
                       <h2 className="card-title">Fulfillment vs Guardrail Blocks</h2>
                     </div>
-                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => setTab('studio')}>
+                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 13 }} onClick={() => setTab('studio')}>
                       Studio →
                     </button>
                   </div>
@@ -675,7 +692,7 @@ export default function App() {
                       <div className="card-eyebrow">DARK-STORE COVERAGE</div>
                       <h2 className="card-title">Lowest Stock Coverage</h2>
                     </div>
-                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => setTab('inventory')}>
+                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 13 }} onClick={() => setTab('inventory')}>
                       All →
                     </button>
                   </div>
@@ -683,7 +700,7 @@ export default function App() {
                     <div className="bar-row" key={x.store_id}>
                       <div>
                         <b className="mono">{x.store_id}</b>
-                        <div style={{ fontSize: 10.5, color: '#6c80a6' }}>{x.low_stock_skus} low · {x.out_of_stock_skus} OOS</div>
+                        <div style={{ fontSize: 12.5, color: '#6c80a6' }}>{x.low_stock_skus} low · {x.out_of_stock_skus} OOS</div>
                       </div>
                       <div className="bar-track">
                         <div className="bar-fill" style={{ width: `${Math.max(2, Math.min(100, x.stock_coverage_pct))}%` }} />
@@ -795,23 +812,23 @@ export default function App() {
                             </td>
                             <td>
                               <div className="mono">{o.selected_store_id}</div>
-                              <div style={{ fontSize: 11, color: '#6c80a6' }}>{o.assigned_rider_id || 'Awaiting rider'}</div>
+                              <div style={{ fontSize: 13, color: '#6c80a6' }}>{o.assigned_rider_id || 'Awaiting rider'}</div>
                             </td>
                             <td>
                               <div>{o.items?.length || 0} SKUs</div>
-                              <div style={{ fontSize: 11, color: '#a9b9d9' }}>{money(o.cart_value)}</div>
+                              <div style={{ fontSize: 13, color: '#a9b9d9' }}>{money(o.cart_value)}</div>
                             </td>
                             <td>
                               <div className="mono">{o.predicted_delivery_minutes}m</div>
-                              <div style={{ fontSize: 11, color: sla.overdue ? '#fda4af' : '#6ee7b7', fontWeight: 700 }}>{sla.text}</div>
+                              <div style={{ fontSize: 13, color: sla.overdue ? '#fda4af' : '#6ee7b7', fontWeight: 700 }}>{sla.text}</div>
                             </td>
                             <td>
                               <div style={{ display: 'flex', gap: 6 }}>
-                                <button className="icon-btn primary" style={{ padding: '5px 10px', fontSize: 11 }} disabled={!next || isBusy} onClick={() => transitionOrder(o, next)}>
+                                <button className="icon-btn primary" style={{ padding: '5px 10px', fontSize: 13 }} disabled={!next || isBusy} onClick={() => transitionOrder(o, next)}>
                                   {next ? `→ ${next.replace('_', ' ')}` : 'Done'}
                                 </button>
                                 {CANCELLABLE.has(o.status) && (
-                                  <button className="icon-btn" style={{ padding: '5px 8px', fontSize: 11, color: '#fda4af' }} disabled={isBusy} onClick={() => transitionOrder(o, 'cancelled')}>
+                                  <button className="icon-btn" style={{ padding: '5px 8px', fontSize: 13, color: '#fda4af' }} disabled={isBusy} onClick={() => transitionOrder(o, 'cancelled')}>
                                     Cancel
                                   </button>
                                 )}
@@ -886,7 +903,7 @@ export default function App() {
                 </div>
                 <div className="kpi-card" style={{ '--accent': '#10b981' }}>
                   <div className="kpi-top"><span>Selected Method</span><CheckCircle2 size={14} /></div>
-                  <div className="kpi-val" style={{ fontSize: 16 }}>{forecast.selected_demand_method || 'recent4h_baseline'}</div>
+                  <div className="kpi-val" style={{ fontSize: 17.5 }}>{forecast.selected_demand_method || 'recent4h_baseline'}</div>
                   <div className="kpi-sub">ML blend: {(Number(forecast.ensemble_ml_weight || 0) * 100).toFixed(1)}%</div>
                 </div>
               </div>
@@ -936,7 +953,7 @@ export default function App() {
                               <span className="tag neutral" style={{ textTransform: 'capitalize' }}>{cov}</span>
                             </td>
                             <td>
-                              <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={(e) => { e.stopPropagation(); setInspectItem(x); }}>
+                              <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 13 }} onClick={(e) => { e.stopPropagation(); setInspectItem(x); }}>
                                 Inspect
                               </button>
                             </td>
@@ -974,7 +991,7 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                  <div style={{ marginTop: 12, fontSize: 11.5, color: '#6c80a6' }}>
+                  <div style={{ marginTop: 12, fontSize: 13.5, color: '#6c80a6' }}>
                     Last push: {beacon.last_sent_ts ? new Date(beacon.last_sent_ts * 1000).toLocaleString('en-IN') : 'Pending'} · Team 5 · Hack 1
                   </div>
                 </div>
@@ -997,7 +1014,7 @@ export default function App() {
                     <div className="kv-item"><span>ML Blend Weight</span><b>{(Number(forecast.ensemble_ml_weight || 0) * 100).toFixed(1)}%</b></div>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: 12, marginBottom: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 7, fontSize: 14, marginBottom: 12 }}>
                     <div className="mini-stat"><span>Selected Demand Method</span><b>{forecast.selected_demand_method || 'recent4h_baseline'}</b></div>
                     <div className="mini-stat"><span>Aggregation Status</span><b>{aggregation.status || 'unknown'}</b></div>
                     <div className="mini-stat"><span>Latest Processed Event</span><b>{aggregation.latest_event_time ? new Date(aggregation.latest_event_time).toLocaleString('en-IN') : 'Not observed'}</b></div>
@@ -1122,7 +1139,7 @@ export default function App() {
                               <button className="qty-btn" onClick={() => adjustCart(p.sku_id, 1)}>+</button>
                             </div>
                           ) : (
-                            <button className="icon-btn primary" style={{ padding: '6px 12px', fontSize: 12 }} disabled={oos} onClick={() => adjustCart(p.sku_id, 1)}>
+                            <button className="icon-btn primary" style={{ padding: '6px 12px', fontSize: 14 }} disabled={oos} onClick={() => adjustCart(p.sku_id, 1)}>
                               + Add
                             </button>
                           )}
@@ -1143,7 +1160,7 @@ export default function App() {
                 </div>
 
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 11.5, color: '#a9b9d9', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <div style={{ fontSize: 13.5, color: '#a9b9d9', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                     <MapPin size={13} /> Quick Mumbai Presets
                   </div>
                   <div className="chip-row" style={{ marginBottom: 10 }}>
@@ -1169,10 +1186,10 @@ export default function App() {
                   {cartItems.length ? cartItems.map((item) => {
                     const prod = products.find((p) => p.sku_id === item.sku_id);
                     return (
-                      <div key={item.sku_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid rgba(99,132,209,0.1)', fontSize: 12.5 }}>
+                      <div key={item.sku_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid rgba(99,132,209,0.1)', fontSize: 14.5 }}>
                         <div>
                           <b>{prod?.product_name || item.sku_id}</b>
-                          <div style={{ fontSize: 11, color: '#6c80a6' }}>{item.quantity} × {money(prod?.list_price_inr)}</div>
+                          <div style={{ fontSize: 13, color: '#6c80a6' }}>{item.quantity} × {money(prod?.list_price_inr)}</div>
                         </div>
                         <div className="qty-ctrl">
                           <button className="qty-btn" onClick={() => adjustCart(item.sku_id, -1)}>−</button>
@@ -1186,24 +1203,24 @@ export default function App() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <span style={{ color: '#a9b9d9', fontSize: 13 }}>Estimated Total</span>
+                  <span style={{ color: '#a9b9d9', fontSize: 15 }}>Estimated Total</span>
                   <b style={{ fontSize: 21, fontFamily: 'Plus Jakarta Sans' }}>{money(cartTotal)}</b>
                 </div>
 
-                <button className="icon-btn primary" style={{ width: '100%', justifyContent: 'center', padding: '12px 16px', fontSize: 13.5 }} disabled={!cartItems.length || placingOrder} onClick={placeOrder}>
+                <button className="icon-btn primary" style={{ width: '100%', justifyContent: 'center', padding: '12px 16px', fontSize: 15.5 }} disabled={!cartItems.length || placingOrder} onClick={placeOrder}>
                   {placingOrder ? 'Routing to Nearest Dark Store…' : isStorm ? 'Test Order Under Storm Halt' : 'Place Live Order'}
                 </button>
 
                 {/* Stretch Goal (+5 Bonus): Live Frequently Bought Together Engine */}
                 <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid rgba(99,132,209,0.2)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: '#fcd34d' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 700, color: '#fcd34d' }}>
                       <Sparkles size={13} />
                       {fbtData.mode === 'frequently_bought_together' ? 'FREQUENTLY BOUGHT TOGETHER' : 'POPULAR BASKET STARTERS'}
                     </div>
                     <span className="tag warn">{fbtData.latency_ms ?? 0} ms</span>
                   </div>
-                  <div style={{ fontSize: 11, color: '#8ea4cf', marginBottom: 10 }}>
+                  <div style={{ fontSize: 13, color: '#8ea4cf', marginBottom: 10 }}>
                     Mined from {Number(fbtData.model_summary?.orders_analyzed || 0).toLocaleString('en-IN')} orders ({Number(fbtData.model_summary?.total_directed_rules || 0).toLocaleString('en-IN')} association rules + live co-purchases)
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1223,16 +1240,16 @@ export default function App() {
                           }}
                         >
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#f3f6ff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: 14.5, fontWeight: 600, color: '#f3f6ff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {rec.product_name}
                             </div>
-                            <div style={{ fontSize: 10.5, color: '#fcd34d', marginTop: 2 }}>
+                            <div style={{ fontSize: 12.5, color: '#fcd34d', marginTop: 2 }}>
                               {rec.reason} · {money(rec.list_price_inr)}
                             </div>
                           </div>
                           <button
                             className="icon-btn primary"
-                            style={{ padding: '5px 10px', fontSize: 11, flexShrink: 0 }}
+                            style={{ padding: '5px 10px', fontSize: 13, flexShrink: 0 }}
                             onClick={() => adjustCart(rec.sku_id, 1)}
                           >
                             + Add
@@ -1240,7 +1257,7 @@ export default function App() {
                         </div>
                       ))
                     ) : (
-                      <div style={{ fontSize: 11.5, color: '#6c80a6' }}>
+                      <div style={{ fontSize: 13.5, color: '#6c80a6' }}>
                         Add items to see real-time co-purchased basket recommendations.
                       </div>
                     )}

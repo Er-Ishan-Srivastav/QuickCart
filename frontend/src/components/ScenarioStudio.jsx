@@ -1,3 +1,4 @@
+/* QC_FONT_SCALE_V1 */
 import React from 'react';
 import {
   CheckCircle2,
@@ -89,7 +90,7 @@ export function ScenarioStudio({
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button
             className="icon-btn emerald"
-            style={{ padding: '12px 18px', fontSize: 13.5 }}
+            style={{ padding: '12px 18px', fontSize: 15.5 }}
             disabled={running}
             onClick={() => onRunScenario('rain_7pm_demo_story')}
           >
@@ -98,7 +99,7 @@ export function ScenarioStudio({
           </button>
           <button
             className="icon-btn primary"
-            style={{ padding: '12px 20px', fontSize: 13.5 }}
+            style={{ padding: '12px 20px', fontSize: 15.5 }}
             disabled={running}
             onClick={() => onRunScenario('full_sequence')}
           >
@@ -123,10 +124,10 @@ export function ScenarioStudio({
                 <Icon size={18} />
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{sc.title}</div>
-                <div style={{ fontSize: 11.5, color: '#8ea4cf', marginTop: 3 }}>{sc.subtitle}</div>
+                <div style={{ fontWeight: 700, fontSize: 15.5 }}>{sc.title}</div>
+                <div style={{ fontSize: 13.5, color: '#8ea4cf', marginTop: 3 }}>{sc.subtitle}</div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: sc.color, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: sc.color, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <Sparkles size={12} /> Trigger live →
               </div>
             </button>
@@ -168,8 +169,8 @@ export function ScenarioStudio({
                     )}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>{st.title}</div>
-                    <div style={{ fontSize: 12, color: '#b8c8e6', marginTop: 3 }}>{st.detail}</div>
+                    <div style={{ fontWeight: 700, fontSize: 15.5 }}>{st.title}</div>
+                    <div style={{ fontSize: 14, color: '#b8c8e6', marginTop: 3 }}>{st.detail}</div>
                   </div>
                   <span
                     className={`tag ${
@@ -225,8 +226,8 @@ export function ScenarioStudio({
                     <Icon size={18} color={w.storm ? '#fb7185' : isActive ? '#38bdf8' : '#a9b9d9'} />
                     {isActive && <span className={`tag ${w.storm ? 'err' : 'info'}`}>ACTIVE</span>}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: 13 }}>{w.label}</div>
-                  <div style={{ fontSize: 11, color: '#8ea4cf', marginTop: 2 }}>{w.meta}</div>
+                  <div style={{ fontWeight: 700, fontSize: 15 }}>{w.label}</div>
+                  <div style={{ fontSize: 13, color: '#8ea4cf', marginTop: 2 }}>{w.meta}</div>
                 </button>
               );
             })}
@@ -234,7 +235,7 @@ export function ScenarioStudio({
 
           <div className={`notice-box ${climate?.mode === 'clear' ? 'ok' : ''}`}>
             <b>Live Advisory:</b> {climate?.advisory || 'Clear MMR skies · Standard 10-min SLA active'}
-            <div className="mono" style={{ marginTop: 6, fontSize: 11 }}>
+            <div className="mono" style={{ marginTop: 6, fontSize: 13 }}>
               Rainfall: {climate?.rainfall_mm ?? 0} mm/hr · Wind: {climate?.wind_kmph ?? 8} km/h · Auto-Reject ≥ 45mm: ON
             </div>
           </div>

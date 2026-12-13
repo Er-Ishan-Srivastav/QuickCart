@@ -1,3 +1,4 @@
+/* QC_FONT_SCALE_V1 */
 import React from 'react';
 
 export function PipelineFlowCanvas({ telemetry, metrics, forecast, aggregation, climate, onNavigate }) {
@@ -63,7 +64,7 @@ export function PipelineFlowCanvas({ telemetry, metrics, forecast, aggregation, 
       w: 158,
       h: 92,
       title: '5. SAARTHI & WS PUSH',
-      value: beaconOk ? `LIVE #${beacon.push_count}` : 'CHECKING',
+      value: beaconOk ? `LIVE #${beacon.push_count}` : (Number(telemetry?.ws_clients || telemetry?.beacon?.metrics?.ws_clients || 0) > 0 ? 'WS LIVE' : 'STANDBY'),
       sub: `${metrics?.ws_clients ?? 0} WS · ${metrics?.event_to_websocket_p95_ms ?? 0}ms p95`,
       accent: beaconOk ? '#10b981' : '#f43f5e',
       tab: 'telemetry',

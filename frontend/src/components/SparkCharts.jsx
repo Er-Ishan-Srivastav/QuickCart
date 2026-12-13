@@ -1,3 +1,4 @@
+/* QC_FONT_SCALE_V1 */
 import React, { useState } from 'react';
 
 export function LiveAreaChart({ data, valueKey, color = '#6366f1', unit = '', height = 142 }) {
@@ -26,7 +27,7 @@ export function LiveAreaChart({ data, valueKey, color = '#6366f1', unit = '', he
 
   return (
     <div className="chart-box" onMouseLeave={() => setHoverIdx(null)}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, fontSize: 14 }}>
         <span style={{ color: '#a9b9d9' }}>
           {hoverIdx !== null ? `@ ${active.t}: ` : 'Live: '}
           <b style={{ color: '#f3f6ff', fontFamily: 'JetBrains Mono' }}>{active.v}{unit}</b>
@@ -131,7 +132,7 @@ export function OutcomeDonutChart({ metrics }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
         {segments.map((s) => (
-          <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
+          <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#a9b9d9' }}>
               <i style={{ width: 8, height: 8, borderRadius: '50%', background: s.color, display: 'inline-block' }} />
               {s.label}
@@ -243,13 +244,13 @@ export function FleetMap({ stores, riders, inventoryHealth = [], climate }) {
         <div className="map-popover">
           <div>
             <b className="mono">{selected.name}</b>
-            <div style={{ fontSize: 11, color: '#9fb1d1', marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: '#9fb1d1', marginTop: 2 }}>
               {selected.type === 'store'
                 ? `Coverage: ${selected.health?.stock_coverage_pct ?? '—'}% · Low SKUs: ${selected.health?.low_stock_skus ?? 0} · OOS: ${selected.health?.out_of_stock_skus ?? 0}`
                 : `Speed: ${Number(selected.speed || 0).toFixed(1)} km/h · Order: ${selected.order || 'Idle'}`}
             </div>
           </div>
-          <button className="icon-btn" style={{ padding: '4px 8px', fontSize: 11 }} onClick={() => setSelected(null)}>
+          <button className="icon-btn" style={{ padding: '4px 8px', fontSize: 13 }} onClick={() => setSelected(null)}>
             Close
           </button>
         </div>
@@ -265,7 +266,7 @@ export function FleetMap({ stores, riders, inventoryHealth = [], climate }) {
           </span>
         )}
       </div>
-      <div style={{ fontSize: 11, color: '#6c80a6', marginTop: 5 }}>
+      <div style={{ fontSize: 13, color: '#6c80a6', marginTop: 5 }}>
         Click any pulsing pin to inspect live store coverage or rider telemetry · Illustrative MMR coordinate plot.
       </div>
     </div>

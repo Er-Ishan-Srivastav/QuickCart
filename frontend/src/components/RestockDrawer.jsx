@@ -1,3 +1,4 @@
+/* QC_FONT_SCALE_V1 */
 import React, { useState } from 'react';
 import { X, ShieldAlert, CheckCircle2, PackagePlus } from 'lucide-react';
 
@@ -44,7 +45,7 @@ export function RestockInspectorDrawer({ item, onClose, onOpenRestockModal }) {
 
         <div className="card" style={{ marginBottom: 0 }}>
           <div className="card-eyebrow">PROVENANCE & MODEL GOVERNANCE</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, fontSize: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, fontSize: 14 }}>
             <div className="mini-stat"><span>Forecast Source</span><b>{item.forecast_source}</b></div>
             <div className="mini-stat"><span>Method</span><b>{item.forecast_method}</b></div>
             <div className="mini-stat"><span>Model Selection</span><b>{item.model_selection_method || 'recent4h_baseline'}</b></div>
