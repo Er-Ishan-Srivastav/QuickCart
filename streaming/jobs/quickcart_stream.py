@@ -169,17 +169,29 @@ def main():
         .option("checkpointLocation", str(output_dir / ".checkpoints" / "malformed"))
         .start()
     )
+    # Stage 1: watermark-based event_id deduplication, persisted as Parquet.
+    # Stage 2 reads these deduplicated files and performs window aggregations.
+    # This avoids chaining two stateful operators in one Spark streaming query.
+    events_path = output_dir / "events"
+    events_path.mkdir(parents=True, exist_ok=True)
     queries.append(
         valid.writeStream.format("parquet")
         .outputMode("append")
-        .option("path", str(output_dir / "events"))
+        .option("path", str(events_path))
         .option("checkpointLocation", str(output_dir / ".checkpoints" / "events"))
         .partitionBy("event_date")
         .start()
     )
 
+    metrics_source = (
+        spark.readStream.schema(valid.schema)
+        .format("parquet")
+        .load(str(events_path))
+        .withWatermark("event_ts", args.watermark)
+    )
+
     orders = (
-        valid.filter(F.col("event_type") == "order_placed")
+        metrics_source.filter(F.col("event_type") == "order_placed")
         .groupBy(F.window("event_ts", "5 minutes").alias("window"))
         .agg(
             F.count("*").alias("order_count"),
@@ -203,7 +215,7 @@ def main():
     )
 
     sku_sales = (
-        valid.filter(
+        metrics_source.filter(
             (F.col("event_type") == "inventory_event")
             & (F.col("payload.reason") == "sale")
             & (F.col("payload.quantity_delta") < 0)
@@ -238,7 +250,7 @@ def main():
     )
 
     rider_metrics = (
-        valid.filter(F.col("event_type") == "rider_location")
+        metrics_source.filter(F.col("event_type") == "rider_location")
         .groupBy(
             F.window("event_ts", "5 minutes").alias("window"),
             F.col("payload.rider_id").alias("rider_id"),
