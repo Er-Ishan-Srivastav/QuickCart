@@ -75,6 +75,11 @@ class ClimateUpdateRequest(BaseModel):
     advisory: str | None = None
 
 
+class BasketRecommendRequest(BaseModel):
+    sku_ids: list[str] = Field(default_factory=list)
+    limit: int = Field(default=6, ge=1, le=20)
+
+
 class ScenarioRunRequest(BaseModel):
     scenario: str = Field(default="full_sequence")
 
@@ -137,6 +142,155 @@ def run_scenario(body: ScenarioRunRequest):
         raise HTTPException(409, str(exc))
     except ValueError as exc:
         raise HTTPException(422, str(exc))
+
+
+def _compute_basket_recommendations(sku_ids: list[str], limit: int = 6) -> dict:
+    t0 = time.perf_counter()
+    clean_cart = [s.strip().upper() for s in sku_ids if s and s.strip()]
+    cart_set = set(clean_cart)
+    candidates: dict[str, dict] = {}
+
+    for src_sku in clean_cart:
+        raw_hist = r.get(f"qc:fbt:{src_sku}")
+        if raw_hist:
+            try:
+                for rec in json.loads(raw_hist):
+                    cand_sku = rec["sku_id"]
+                    if cand_sku in cart_set:
+                        continue
+                    entry = candidates.setdefault(cand_sku, {
+                        "sku_id": cand_sku,
+                        "score": 0.0,
+                        "co_purchase_count": 0,
+                        "live_co_purchases": 0,
+                        "max_confidence": 0.0,
+                        "max_lift": 0.0,
+                        "matched_from": [],
+                    })
+                    entry["co_purchase_count"] += int(rec.get("co_purchase_count", 0))
+                    entry["max_confidence"] = max(entry["max_confidence"], float(rec.get("confidence", 0)))
+                    entry["max_lift"] = max(entry["max_lift"], float(rec.get("lift", 0)))
+                    entry["score"] += int(rec.get("co_purchase_count", 0)) * max(1.0, float(rec.get("lift", 1.0)))
+                    entry["matched_from"].append(src_sku)
+            except Exception:
+                pass
+
+        live_pairs = r.hgetall(f"qc:fbt:live:{src_sku}") or {}
+        for cand_sku, cnt_str in live_pairs.items():
+            if cand_sku in cart_set:
+                continue
+            cnt = int(cnt_str or 0)
+            if cnt <= 0:
+                continue
+            entry = candidates.setdefault(cand_sku, {
+                "sku_id": cand_sku,
+                "score": 0.0,
+                "co_purchase_count": 0,
+                "live_co_purchases": 0,
+                "max_confidence": 0.0,
+                "max_lift": 1.5,
+                "matched_from": [],
+            })
+            entry["live_co_purchases"] += cnt
+            entry["co_purchase_count"] += cnt
+            entry["score"] += cnt * 25.0
+            if src_sku not in entry["matched_from"]:
+                entry["matched_from"].append(src_sku)
+
+    mode = "frequently_bought_together"
+    ranked = sorted(
+        candidates.values(),
+        key=lambda x: (len(x["matched_from"]), x["score"], x["max_lift"]),
+        reverse=True,
+    )[:limit]
+
+    if not ranked:
+        mode = "popular_basket_starters"
+        raw_pop = r.get("qc:fbt:popular")
+        if raw_pop:
+            try:
+                for item in json.loads(raw_pop):
+                    if item["sku_id"] in cart_set:
+                        continue
+                    ranked.append({
+                        "sku_id": item["sku_id"],
+                        "score": float(item.get("order_count", 0)),
+                        "co_purchase_count": int(item.get("order_count", 0)),
+                        "live_co_purchases": 0,
+                        "max_confidence": float(item.get("support", 0)),
+                        "max_lift": 1.0,
+                        "matched_from": [],
+                    })
+                    if len(ranked) >= limit:
+                        break
+            except Exception:
+                pass
+
+    enriched = []
+    for item in ranked:
+        sku = item["sku_id"]
+        prod = r.hgetall(f"qc:sku:{sku}")
+        if not prod:
+            continue
+        store_ids = sorted(r.smembers(f"qc:sku_stores:{sku}"))
+        avail_units = 0
+        stores_with_stock = 0
+        if store_ids:
+            pipe = r.pipeline(transaction=False)
+            for sid in store_ids:
+                pipe.hmget(f"qc:inventory:{sid}:{sku}", "on_hand", "reserved")
+            for row in pipe.execute():
+                if row and row[0] is not None:
+                    av = max(0, int(row[0]) - int(row[1] or 0))
+                    avail_units += av
+                    stores_with_stock += int(av > 0)
+        if avail_units <= 0:
+            continue
+        enriched.append({
+            "sku_id": sku,
+            "product_name": prod.get("product_name", sku),
+            "category": prod.get("category", "Grocery"),
+            "pack_size": prod.get("pack_size", ""),
+            "list_price_inr": float(prod.get("list_price_inr", 0) or 0),
+            "available_units": avail_units,
+            "stores_with_stock": stores_with_stock,
+            "co_purchase_count": item["co_purchase_count"],
+            "live_co_purchases": item["live_co_purchases"],
+            "confidence_pct": round(item["max_confidence"] * 100, 1),
+            "lift": round(item["max_lift"], 2),
+            "matched_from": item["matched_from"],
+            "reason": (
+                f"Bought together {item['co_purchase_count']}x · {round(item['max_lift'], 2)}x lift"
+                if mode == "frequently_bought_together"
+                else f"Top basket staple ({item['co_purchase_count']} orders)"
+            ),
+        })
+
+    summary = r.hgetall("qc:fbt:summary") or {}
+    return {
+        "mode": mode,
+        "input_skus": clean_cart,
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
+        "recommendations": enriched[:limit],
+        "model_summary": {
+            "orders_analyzed": int(summary.get("orders_analyzed", 0) or 0),
+            "multi_item_orders": int(summary.get("multi_item_orders", 0) or 0),
+            "skus_with_rules": int(summary.get("skus_with_rules", 0) or 0),
+            "total_directed_rules": int(summary.get("total_directed_rules", 0) or 0),
+            "generated_at": summary.get("generated_at"),
+        },
+    }
+
+
+@app.post("/api/v1/recommendations/basket")
+def recommend_basket_post(body: BasketRecommendRequest):
+    return _compute_basket_recommendations(body.sku_ids, body.limit)
+
+
+@app.get("/api/v1/recommendations/basket")
+def recommend_basket_get(skus: str = "", limit: int = 6):
+    sku_list = [s.strip() for s in skus.split(",") if s.strip()]
+    return _compute_basket_recommendations(sku_list, max(1, min(limit, 20)))
 
 
 @app.get("/api/v1/stores")

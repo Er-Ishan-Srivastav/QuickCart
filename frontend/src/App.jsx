@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   ShoppingCart,
   Sliders,
+  Sparkles,
   Sun,
   Truck,
   Workflow,
@@ -148,6 +149,7 @@ export default function App() {
   const [lon, setLon] = useState('72.8777');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [lastCustomerOrder, setLastCustomerOrder] = useState(null);
+  const [fbtData, setFbtData] = useState({ recommendations: [], model_summary: {}, mode: 'popular_basket_starters' });
 
   const showToast = useCallback((text, isError = false) => {
     setToast({ text, isError, id: Date.now() });
@@ -316,6 +318,24 @@ export default function App() {
     () => Object.entries(cart).filter(([, qty]) => qty > 0).map(([sku_id, quantity]) => ({ sku_id, quantity })),
     [cart]
   );
+
+  const cartKey = cartItems.map((x) => x.sku_id).sort().join(',');
+  useEffect(() => {
+    let active = true;
+    fetch(`${API}/api/v1/recommendations/basket`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sku_ids: cartItems.map((x) => x.sku_id), limit: 5 }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && data) setFbtData(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [cartKey]);
 
   const cartTotal = useMemo(
     () =>
@@ -1173,6 +1193,59 @@ export default function App() {
                 <button className="icon-btn primary" style={{ width: '100%', justifyContent: 'center', padding: '12px 16px', fontSize: 13.5 }} disabled={!cartItems.length || placingOrder} onClick={placeOrder}>
                   {placingOrder ? 'Routing to Nearest Dark Store…' : isStorm ? 'Test Order Under Storm Halt' : 'Place Live Order'}
                 </button>
+
+                {/* Stretch Goal (+5 Bonus): Live Frequently Bought Together Engine */}
+                <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid rgba(99,132,209,0.2)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: '#fcd34d' }}>
+                      <Sparkles size={13} />
+                      {fbtData.mode === 'frequently_bought_together' ? 'FREQUENTLY BOUGHT TOGETHER' : 'POPULAR BASKET STARTERS'}
+                    </div>
+                    <span className="tag warn">{fbtData.latency_ms ?? 0} ms</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#8ea4cf', marginBottom: 10 }}>
+                    Mined from {Number(fbtData.model_summary?.orders_analyzed || 0).toLocaleString('en-IN')} orders ({Number(fbtData.model_summary?.total_directed_rules || 0).toLocaleString('en-IN')} association rules + live co-purchases)
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {(fbtData.recommendations || []).length ? (
+                      fbtData.recommendations.map((rec) => (
+                        <div
+                          key={rec.sku_id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 8,
+                            padding: '9px 10px',
+                            borderRadius: 10,
+                            background: 'rgba(245,158,11,0.07)',
+                            border: '1px solid rgba(245,158,11,0.24)',
+                          }}
+                        >
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#f3f6ff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {rec.product_name}
+                            </div>
+                            <div style={{ fontSize: 10.5, color: '#fcd34d', marginTop: 2 }}>
+                              {rec.reason} · {money(rec.list_price_inr)}
+                            </div>
+                          </div>
+                          <button
+                            className="icon-btn primary"
+                            style={{ padding: '5px 10px', fontSize: 11, flexShrink: 0 }}
+                            onClick={() => adjustCart(rec.sku_id, 1)}
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <div style={{ fontSize: 11.5, color: '#6c80a6' }}>
+                        Add items to see real-time co-purchased basket recommendations.
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 {lastCustomerOrder && (
                   <div className="notice-box ok" style={{ marginTop: 14 }}>

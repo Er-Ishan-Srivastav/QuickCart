@@ -142,6 +142,23 @@ services:
       topic-init: {condition: service_completed_successfully}
     restart: unless-stopped
 
+  ai-scorer:
+    build: {context: .., dockerfile: infra/Dockerfile.api}
+    command: ["python", "-m", "services.ai_stream_scorer"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
+      MODEL_DIR: /app/artifacts/models
+    volumes:
+      - ../artifacts:/app/artifacts
+    depends_on:
+      redis: {condition: service_healthy}
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+      topic-init: {condition: service_completed_successfully}
+    restart: unless-stopped
+
   sla-monitor:
     build: {context: .., dockerfile: infra/Dockerfile.api}
     command: ["python", "-m", "services.sla_monitor"]
@@ -171,7 +188,7 @@ services:
 
   spark-stream:
     build: {context: .., dockerfile: infra/Dockerfile.spark}
-    command: ["spark-submit", "--master", "local[*]", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3", "streaming/bronze_stream.py"]
+    command: ["spark-submit", "--master", "local[1]", "--driver-memory", "512m", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3", "streaming/bronze_stream.py"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
       DATA_LAKE_DIR: /app/data/lake
@@ -189,7 +206,7 @@ services:
 
   spark-aggregations:
     build: {context: .., dockerfile: infra/Dockerfile.spark}
-    command: ["spark-submit", "--master", "local[*]", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3", "streaming/quickcart_aggregations.py"]
+    command: ["spark-submit", "--master", "local[1]", "--driver-memory", "512m", "--packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3", "streaming/quickcart_aggregations.py"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: "kafka1:9092,kafka2:9092,kafka3:9092"
       REDIS_URL: redis://redis:6379/0

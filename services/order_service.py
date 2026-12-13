@@ -236,6 +236,16 @@ class OrderService:
             if result[0]:
                 self.r.lpush("qc:metrics:ai_scoring_ms", eta["scoring_latency_ms"])
                 self.r.ltrim("qc:metrics:ai_scoring_ms", 0, 499)
+                if len(items) >= 2:
+                    try:
+                        sku_ids = sorted({line["sku_id"] for line in items})
+                        for i_idx in range(len(sku_ids)):
+                            for j_idx in range(i_idx + 1, len(sku_ids)):
+                                a_sku, b_sku = sku_ids[i_idx], sku_ids[j_idx]
+                                self.r.hincrby(f"qc:fbt:live:{a_sku}", b_sku, 1)
+                                self.r.hincrby(f"qc:fbt:live:{b_sku}", a_sku, 1)
+                    except Exception:
+                        pass
                 for line in items:
                     self._emit_inventory_event(store["store_id"], line["sku_id"], -int(line["quantity"]), "order_reservation", order_id)
                     stock = self.inventory.get_stock(store["store_id"], line["sku_id"])

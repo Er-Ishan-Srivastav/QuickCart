@@ -1,9 +1,4 @@
-"""Five-minute QuickCart order-funnel, SKU-demand and inventory windows.
-
-The job reads the same canonical Kafka topics as the Bronze stream. It writes
-windowed aggregates to Redis; operational stock itself remains owned by the
-Redis inventory service, not Spark.
-"""
+"""Five-minute QuickCart order-funnel, SKU-demand and inventory windows (cached microbatches)."""
 import json
 import os
 import threading
@@ -32,123 +27,144 @@ def _window_fields(row):
 
 def write_microbatch(batch_df, batch_id: int):
     t_start = time.monotonic()
-    batch_count = batch_df.count()
-    if batch_count == 0:
-        return
+    batch_df.persist()
+    try:
+        batch_count = batch_df.count()
+        if batch_count == 0:
+            return
 
-    latest_event_time = batch_df.agg(
-        F.max("event_time").alias("latest_event_time")
-    ).first()["latest_event_time"]
+        latest_event_time = batch_df.agg(
+            F.max("event_time").alias("latest_event_time")
+        ).first()["latest_event_time"]
 
-    if latest_event_time is not None:
-        if latest_event_time.tzinfo is None:
-            latest_event_time = latest_event_time.replace(tzinfo=timezone.utc)
-        else:
-            latest_event_time = latest_event_time.astimezone(timezone.utc)
+        if latest_event_time is not None:
+            if latest_event_time.tzinfo is None:
+                latest_event_time = latest_event_time.replace(tzinfo=timezone.utc)
+            else:
+                latest_event_time = latest_event_time.astimezone(timezone.utc)
 
-    processed_at = datetime.now(timezone.utc).isoformat()
+        processed_at = datetime.now(timezone.utc).isoformat()
 
-    store_orders = (batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id")
-        .agg(F.countDistinct("order_id").alias("orders"), F.sum("cart_value").alias("revenue_inr")))
-    sku_orders = (batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
-        .select("event_time", "store_id", "order_id", F.explode("items").alias("item"))
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", F.col("item.sku_id").alias("sku_id"))
-        .agg(F.sum(F.col("item.quantity")).alias("units_sold"), F.countDistinct("order_id").alias("order_lines")))
-    funnel = (batch_df.filter(
-            (F.col("store_id").isNotNull())
-            & ((F.col("topic") == "order_event") | ((F.col("topic") == "order_status") & F.col("status").isNotNull()))
+        store_orders = (
+            batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
+            .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id")
+            .agg(F.countDistinct("order_id").alias("orders"), F.sum("cart_value").alias("revenue_inr"))
         )
-        .withColumn("funnel_status", F.when(F.col("topic") == "order_event", F.lit("placed")).otherwise(F.col("status")))
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "funnel_status")
-        .agg(F.countDistinct("order_id").alias("orders")))
-    inventory = (batch_df.filter((F.col("topic") == "inventory_event") & F.col("store_id").isNotNull() & F.col("sku_id").isNotNull())
-        .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "sku_id", "reason")
-        .agg(F.sum("quantity_delta").alias("quantity_delta"), F.count("event_id").alias("events")))
+        sku_orders = (
+            batch_df.filter((F.col("topic") == "order_event") & F.col("store_id").isNotNull())
+            .select("event_time", "store_id", "order_id", F.explode("items").alias("item"))
+            .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", F.col("item.sku_id").alias("sku_id"))
+            .agg(F.sum(F.col("item.quantity")).alias("units_sold"), F.countDistinct("order_id").alias("order_lines"))
+        )
+        funnel = (
+            batch_df.filter(
+                (F.col("store_id").isNotNull())
+                & ((F.col("topic") == "order_event") | ((F.col("topic") == "order_status") & F.col("status").isNotNull()))
+            )
+            .withColumn("funnel_status", F.when(F.col("topic") == "order_event", F.lit("placed")).otherwise(F.col("status")))
+            .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "funnel_status")
+            .agg(F.countDistinct("order_id").alias("orders"))
+        )
+        inventory = (
+            batch_df.filter((F.col("topic") == "inventory_event") & F.col("store_id").isNotNull() & F.col("sku_id").isNotNull())
+            .groupBy(F.window("event_time", "5 minutes").alias("window"), "store_id", "sku_id", "reason")
+            .agg(F.sum("quantity_delta").alias("quantity_delta"), F.count("event_id").alias("events"))
+        )
 
-    store_rows = store_orders.collect()
-    sku_rows = sku_orders.collect()
-    funnel_rows = funnel.collect()
-    inventory_rows = inventory.collect()
+        store_rows = store_orders.collect()
+        sku_rows = sku_orders.collect()
+        funnel_rows = funnel.collect()
+        inventory_rows = inventory.collect()
 
-    redis_client = Redis.from_url(REDIS_URL, decode_responses=True)
-    marker = f"qc:spark:agg:batch:{batch_id}"
-    if redis_client.exists(marker):
+        redis_client = Redis.from_url(REDIS_URL, decode_responses=True)
+        marker = f"qc:spark:agg:batch:{batch_id}"
+        if redis_client.exists(marker):
+            redis_client.close()
+            return
+
+        pipe = redis_client.pipeline(transaction=True)
+        for row in store_rows:
+            start, end, score = _window_fields(row)
+            key = f"qc:stream:store:{row.store_id}:orders_5m:{start}"
+            pipe.hincrby(key, "orders", int(row.orders or 0))
+            pipe.hincrby(key, "revenue_paise", int(round(float(row.revenue_inr or 0) * 100)))
+            pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
+            pipe.expire(key, 86400)
+            zkey = f"qc:stream:store:{row.store_id}:order_windows"
+            pipe.zadd(zkey, {start: score})
+            pipe.expire(zkey, 86400)
+
+        for row in sku_rows:
+            start, end, score = _window_fields(row)
+            key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:window:{start}"
+            pipe.hincrby(key, "units_sold", int(row.units_sold or 0))
+            pipe.hincrby(key, "order_lines", int(row.order_lines or 0))
+            pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id, "window_start": start, "window_end": end})
+            pipe.expire(key, 86400)
+            index_key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:windows"
+            pipe.zadd(index_key, {start: score})
+            pipe.expire(index_key, 86400)
+
+        for row in funnel_rows:
+            start, end, _ = _window_fields(row)
+            key = f"qc:stream:store:{row.store_id}:funnel:{start}"
+            pipe.hincrby(key, row.funnel_status, int(row.orders or 0))
+            pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
+            pipe.expire(key, 86400)
+
+        for row in inventory_rows:
+            start, end, _ = _window_fields(row)
+            key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:inventory_window:{start}"
+            pipe.hincrby(key, "quantity_delta", int(row.quantity_delta or 0))
+            pipe.hincrby(key, "events", int(row.events or 0))
+            pipe.hincrby(key, f"reason:{row.reason or 'unknown'}", int(row.events or 0))
+            pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id, "window_start": start, "window_end": end})
+            pipe.expire(key, 86400)
+
+        elapsed_s = max(0.05, time.monotonic() - t_start)
+        batch_ms = round(elapsed_s * 1000, 2)
+        batch_eps = round(batch_count / elapsed_s, 2)
+
+        health_updates = {"last_batch_id": str(batch_id), "last_batch_at": processed_at}
+        if latest_event_time is not None:
+            health_updates["latest_event_time"] = latest_event_time.isoformat()
+
+        pipe.hset("qc:stream:aggregations:health", mapping=health_updates)
+        pipe.set(marker, "1", ex=86400)
+        pipe.incrby("qc:metrics:spark_processed", int(batch_count))
+        pipe.set("qc:metrics:spark_processing_p95_ms", batch_ms)
+        pipe.set("qc:metrics:stream_eps", str(batch_eps), ex=30)
+        pipe.incrby("qc:metrics:spark_aggregation_batches", 1)
+        pipe.incrby("qc:metrics:spark_aggregation_windows", len(store_rows) + len(sku_rows) + len(funnel_rows) + len(inventory_rows))
+        pipe.execute()
         redis_client.close()
-        return
-
-    pipe = redis_client.pipeline(transaction=True)
-    for row in store_rows:
-        start, end, score = _window_fields(row)
-        key = f"qc:stream:store:{row.store_id}:orders_5m:{start}"
-        pipe.hincrby(key, "orders", int(row.orders or 0))
-        pipe.hincrby(key, "revenue_paise", int(round(float(row.revenue_inr or 0) * 100)))
-        pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
-        pipe.expire(key, 86400)
-        zkey = f"qc:stream:store:{row.store_id}:order_windows"
-        pipe.zadd(zkey, {start: score})
-        pipe.expire(zkey, 86400)
-
-    for row in sku_rows:
-        start, end, score = _window_fields(row)
-        key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:window:{start}"
-        pipe.hincrby(key, "units_sold", int(row.units_sold or 0))
-        pipe.hincrby(key, "order_lines", int(row.order_lines or 0))
-        pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id,
-                                "window_start": start, "window_end": end})
-        pipe.expire(key, 86400)
-
-        index_key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:windows"
-        pipe.zadd(index_key, {start: score})
-        pipe.expire(index_key, 86400)
-
-    for row in funnel_rows:
-        start, end, _ = _window_fields(row)
-        key = f"qc:stream:store:{row.store_id}:funnel:{start}"
-        pipe.hincrby(key, row.funnel_status, int(row.orders or 0))
-        pipe.hset(key, mapping={"store_id": row.store_id, "window_start": start, "window_end": end})
-        pipe.expire(key, 86400)
-
-    for row in inventory_rows:
-        start, end, _ = _window_fields(row)
-        key = f"qc:stream:store:{row.store_id}:sku:{row.sku_id}:inventory_window:{start}"
-        pipe.hincrby(key, "quantity_delta", int(row.quantity_delta or 0))
-        pipe.hincrby(key, "events", int(row.events or 0))
-        pipe.hincrby(key, f"reason:{row.reason or 'unknown'}", int(row.events or 0))
-        pipe.hset(key, mapping={"store_id": row.store_id, "sku_id": row.sku_id,
-                                "window_start": start, "window_end": end})
-        pipe.expire(key, 86400)
-
-    health_updates = {
-        "last_batch_id": str(batch_id),
-        "last_batch_at": processed_at,
-    }
-    if latest_event_time is not None:
-        health_updates["latest_event_time"] = latest_event_time.isoformat()
-
-    pipe.hset("qc:stream:aggregations:health", mapping=health_updates)
-    pipe.set(marker, "1", ex=86400)
-    batch_ms = round((time.monotonic() - t_start) * 1000, 2)
-    pipe.incrby("qc:metrics:spark_processed", int(batch_count))
-    pipe.set("qc:metrics:spark_processing_p95_ms", batch_ms)
-    pipe.incrby("qc:metrics:spark_aggregation_batches", 1)
-    pipe.incrby("qc:metrics:spark_aggregation_windows", len(store_rows) + len(sku_rows) + len(funnel_rows) + len(inventory_rows))
-    pipe.execute()
-    redis_client.close()
-    print(json.dumps({"batch_id": batch_id, "store_windows": len(store_rows), "sku_windows": len(sku_rows),
-                      "funnel_windows": len(funnel_rows), "inventory_windows": len(inventory_rows)}), flush=True)
+        print(json.dumps({
+            "batch_id": batch_id, "rows": batch_count, "batch_eps": batch_eps, "batch_ms": batch_ms,
+            "store_windows": len(store_rows), "sku_windows": len(sku_rows),
+        }), flush=True)
+    finally:
+        batch_df.unpersist()
 
 
 def main():
-    spark = SparkSession.builder.appName("QuickCart-FiveMinute-Aggregations").getOrCreate()
+    spark = (
+        SparkSession.builder
+        .appName("QuickCart-FiveMinute-Aggregations")
+        .config("spark.sql.shuffle.partitions", "8")
+        .getOrCreate()
+    )
     spark.sparkContext.setLogLevel("WARN")
-    raw = (spark.readStream.format("kafka")
+    raw = (
+        spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", BOOTSTRAP)
         .option("subscribe", TOPICS)
         .option("startingOffsets", "latest")
-        .option("failOnDataLoss", "false").load())
+        .option("failOnDataLoss", "false")
+        .load()
+    )
 
-    parsed = (raw.select(F.col("topic"), F.col("value").cast("string").alias("raw_json"))
+    parsed = (
+        raw.select(F.col("topic"), F.col("value").cast("string").alias("raw_json"))
         .withColumn("event_id", F.get_json_object("raw_json", "$.event_id"))
         .withColumn("event_type", F.get_json_object("raw_json", "$.event_type"))
         .withColumn("event_time", F.to_timestamp(F.get_json_object("raw_json", "$.event_time")))
@@ -170,40 +186,33 @@ def main():
                 F.coalesce(F.get_json_object("raw_json", "$.payload.quantity").cast("int"), F.lit(1)).alias("quantity")))).otherwise(F.from_json(F.lit("[]"), ITEMS_SCHEMA))))
         .filter(F.col("event_id").isNotNull() & F.col("event_time").isNotNull())
         .withWatermark("event_time", "15 minutes")
-        .dropDuplicates(["event_id"]))
+        .dropDuplicates(["event_id"])
+    )
 
-    query = (parsed.writeStream.foreachBatch(write_microbatch)
+    query = (
+        parsed.writeStream.foreachBatch(write_microbatch)
         .option("checkpointLocation", CHECKPOINT)
-        .outputMode("append").start())
+        .outputMode("append")
+        .start()
+    )
 
     health_key = "qc:stream:aggregations:health"
     health = Redis.from_url(REDIS_URL, decode_responses=True)
-
     now_dt = datetime.now(timezone.utc)
     started_at = now_dt.isoformat()
     previous = health.hgetall(health_key)
-
-    # Preserve coverage only across a very short, clean restart.
     coverage_started_at = started_at
     previous_heartbeat = previous.get("heartbeat_at")
-
     if previous.get("status") == "running" and previous_heartbeat:
         try:
             previous_dt = datetime.fromisoformat(previous_heartbeat)
             if timedelta(0) <= now_dt - previous_dt <= timedelta(seconds=30):
-                coverage_started_at = (
-                    previous.get("coverage_started_at")
-                    or previous.get("started_at")
-                    or started_at
-                )
+                coverage_started_at = previous.get("coverage_started_at") or previous.get("started_at") or started_at
         except ValueError:
             pass
-
     health.hset(health_key, mapping={
-        "started_at": started_at,
-        "coverage_started_at": coverage_started_at,
-        "heartbeat_at": started_at,
-        "status": "running",
+        "started_at": started_at, "coverage_started_at": coverage_started_at,
+        "heartbeat_at": started_at, "status": "running",
     })
     health.close()
 
@@ -211,25 +220,13 @@ def main():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         try:
             while query.isActive:
-                client.hset(health_key, mapping={
-                    "heartbeat_at": datetime.now(timezone.utc).isoformat(),
-                    "status": "running",
-                })
+                client.hset(health_key, mapping={"heartbeat_at": datetime.now(timezone.utc).isoformat(), "status": "running"})
                 time.sleep(10)
-
-            client.hset(health_key, mapping={
-                "heartbeat_at": datetime.now(timezone.utc).isoformat(),
-                "status": "stopped",
-            })
+            client.hset(health_key, mapping={"heartbeat_at": datetime.now(timezone.utc).isoformat(), "status": "stopped"})
         finally:
             client.close()
 
-    threading.Thread(
-        target=heartbeat,
-        name="redis-aggregation-health",
-        daemon=True,
-    ).start()
-
+    threading.Thread(target=heartbeat, name="redis-aggregation-health", daemon=True).start()
     query.awaitTermination()
 
 

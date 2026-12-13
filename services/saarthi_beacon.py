@@ -1,4 +1,4 @@
-"""Live 10-second Saarthi telemetry beacon backed by real Kafka, Redis, Spark & Gold metrics."""
+"""Lightweight 10-second Saarthi telemetry beacon with persistent Kafka client reuse."""
 import json
 import logging
 import os
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 import requests
-from kafka import KafkaAdminClient, KafkaConsumer, TopicPartition
+from kafka import KafkaConsumer, TopicPartition
 
 from services.config import settings
 
@@ -56,50 +56,6 @@ def _p95_from_redis_list(redis_client, key: str) -> float:
         return 0.0
 
 
-def _read_kafka_stats() -> tuple[int, int, int, dict]:
-    """Return (total_messages, order_event_partitions, total_lag, per_topic_totals)."""
-    brokers = settings.kafka_servers
-    consumer = KafkaConsumer(
-        bootstrap_servers=brokers,
-        request_timeout_ms=3000,
-        api_version_auto_timeout_ms=3000,
-    )
-    try:
-        tps: list[TopicPartition] = []
-        order_parts = 0
-        for topic in TOPICS:
-            parts = consumer.partitions_for_topic(topic) or set()
-            if topic == "order_event":
-                order_parts = len(parts)
-            for p in parts:
-                tps.append(TopicPartition(topic, p))
-        if not tps:
-            return 0, 12, 0, {}
-
-        end_offsets = consumer.end_offsets(tps)
-        per_topic: dict[str, int] = {t: 0 for t in TOPICS}
-        for tp, off in end_offsets.items():
-            per_topic[tp.topic] = per_topic.get(tp.topic, 0) + int(off)
-        total_msgs = sum(per_topic.values())
-
-        total_lag = 0
-        try:
-            admin = KafkaAdminClient(bootstrap_servers=brokers, request_timeout_ms=3000)
-            groups = [g[0] for g in admin.list_consumer_groups()]
-            for group_id in groups:
-                committed = admin.list_consumer_group_offsets(group_id)
-                for tp, meta in committed.items():
-                    if tp in end_offsets and meta.offset >= 0:
-                        total_lag += max(0, int(end_offsets[tp]) - int(meta.offset))
-            admin.close()
-        except Exception as exc:
-            logger.debug("Kafka lag inspection skipped: %s", exc)
-
-        return total_msgs, (order_parts or len(tps)), total_lag, per_topic
-    finally:
-        consumer.close()
-
-
 def _sum_numeric_rows(obj) -> int:
     if isinstance(obj, bool):
         return 0
@@ -126,18 +82,14 @@ def _read_gold_and_dq(redis_client) -> tuple[int, int]:
 
     try:
         if gold_path.exists():
-            data = json.loads(gold_path.read_text(encoding="utf-8"))
-            gold_rows = _sum_numeric_rows(data)
+            gold_rows = _sum_numeric_rows(json.loads(gold_path.read_text(encoding="utf-8")))
     except Exception:
         pass
-
     try:
-        forecast_rows = int(redis_client.hget("qc:forecast:summary", "forecast_rows") or 0)
-        if gold_rows == 0 and forecast_rows > 0:
-            gold_rows = forecast_rows
+        if gold_rows == 0:
+            gold_rows = int(redis_client.hget("qc:forecast:summary", "forecast_rows") or 0)
     except Exception:
         pass
-
     try:
         if dq_path.exists():
             dq = json.loads(dq_path.read_text(encoding="utf-8"))
@@ -146,7 +98,6 @@ def _read_gold_and_dq(redis_client) -> tuple[int, int]:
                 dq_checks = len(checks) if hasattr(checks, "__len__") else 1
     except Exception:
         pass
-
     return gold_rows, dq_checks
 
 
@@ -160,30 +111,62 @@ def start_beacon_loop(
         prev_time = time.monotonic()
         prev_kafka_total: Optional[int] = None
         prev_redis_cmds: Optional[int] = None
-        prev_orders: Optional[int] = None
+        prev_ai_total: Optional[int] = None
+        prev_stream_total: Optional[int] = None
         prev_spark_processed: Optional[int] = None
+
+        consumer = None
+        cached_tps: list[TopicPartition] = []
+        cached_order_parts = 12
+        gold_rows, dq_checks = _read_gold_and_dq(redis_client)
+        last_static_refresh = time.monotonic()
 
         while True:
             t0 = time.monotonic()
             dt = max(1.0, t0 - prev_time)
 
-            kafka_total, partitions, lag, per_topic = 0, 12, 0, {}
+            kafka_total = 0
+            per_topic: dict[str, int] = {}
             try:
-                kafka_total, partitions, lag, per_topic = _read_kafka_stats()
-                beacon_state.topic_offsets = per_topic
-            except Exception as exc:
-                logger.warning("Kafka telemetry read failed: %s", exc)
+                if consumer is None:
+                    consumer = KafkaConsumer(
+                        bootstrap_servers=settings.kafka_servers,
+                        request_timeout_ms=3000,
+                        api_version_auto_timeout_ms=3000,
+                    )
+                    cached_tps = []
+                    for topic in TOPICS:
+                        parts = consumer.partitions_for_topic(topic) or set()
+                        if topic == "order_event" and parts:
+                            cached_order_parts = len(parts)
+                        for p in parts:
+                            cached_tps.append(TopicPartition(topic, p))
 
-            if prev_kafka_total is not None:
-                kafka_eps = round(max(0, kafka_total - prev_kafka_total) / dt, 2)
-            else:
-                kafka_eps = 0.0
-            prev_kafka_total = kafka_total
+                if cached_tps:
+                    end_offsets = consumer.end_offsets(cached_tps)
+                    per_topic = {t: 0 for t in TOPICS}
+                    for tp, off in end_offsets.items():
+                        per_topic[tp.topic] = per_topic.get(tp.topic, 0) + int(off)
+                    kafka_total = sum(per_topic.values())
+                    beacon_state.topic_offsets = per_topic
+            except Exception as exc:
+                logger.warning("Kafka offset poll reset: %s", exc)
+                try:
+                    if consumer is not None:
+                        consumer.close()
+                except Exception:
+                    pass
+                consumer = None
+
+            kafka_eps = round(max(0, kafka_total - prev_kafka_total) / dt, 2) if (prev_kafka_total is not None and kafka_total >= prev_kafka_total) else 0.0
+            if kafka_total > 0:
+                prev_kafka_total = kafka_total
 
             hot_writes_ps = 0.0
             ai_scored_ps = 0.0
             stream_eps = kafka_eps
             sim_eps = kafka_eps
+            lag = 0
             try:
                 info = redis_client.info("stats")
                 total_cmds = int(info.get("total_commands_processed", 0))
@@ -191,19 +174,29 @@ def start_beacon_loop(
                     hot_writes_ps = round(max(0, total_cmds - prev_redis_cmds) / dt, 2)
                 prev_redis_cmds = total_cmds
 
+                ai_stream_count = int(redis_client.get("qc:metrics:ai_scored_total") or 0)
                 orders_total = int(redis_client.get("qc:metrics:orders_accepted") or 0)
-                if prev_orders is not None:
-                    ai_scored_ps = round(max(0, orders_total - prev_orders) / dt, 2)
-                prev_orders = orders_total
+                ai_total = ai_stream_count + orders_total
+                if prev_ai_total is not None:
+                    ai_scored_ps = round(max(0, ai_total - prev_ai_total) / dt, 2)
+                prev_ai_total = ai_total
+
+                consumer_handled = int(redis_client.get("qc:metrics:consumer_messages_handled") or 0)
+                stream_total = ai_stream_count + consumer_handled
+                consumer_stream_eps = 0.0
+                if prev_stream_total is not None:
+                    consumer_stream_eps = round(max(0, stream_total - prev_stream_total) / dt, 2)
+                prev_stream_total = stream_total
 
                 spark_total = int(redis_client.get("qc:metrics:spark_processed") or 0)
+                spark_eps = 0.0
                 if prev_spark_processed is not None and spark_total > prev_spark_processed:
-                    stream_eps = round((spark_total - prev_spark_processed) / dt, 2)
+                    spark_eps = round((spark_total - prev_spark_processed) / dt, 2)
                 prev_spark_processed = spark_total
 
-                redis_lag = redis_client.get("qc:metrics:consumer_lag")
-                if lag == 0 and redis_lag is not None:
-                    lag = int(redis_lag)
+                stream_eps = round(max(spark_eps, consumer_stream_eps), 2)
+
+                lag = int(redis_client.get("qc:metrics:consumer_lag") or 0) + int(redis_client.get("qc:metrics:ai_consumer_lag") or 0)
 
                 sim_override = redis_client.get("qc:metrics:sim_eps")
                 if sim_override is not None and float(sim_override) > 0:
@@ -211,22 +204,19 @@ def start_beacon_loop(
             except Exception as exc:
                 logger.debug("Redis stats read failed: %s", exc)
 
+            if t0 - last_static_refresh >= 60:
+                gold_rows, dq_checks = _read_gold_and_dq(redis_client)
+                last_static_refresh = t0
+
             ai_p95_ms = _p95_from_redis_list(redis_client, "qc:metrics:ai_scoring_ms")
             e2e_p95_ms = _p95_from_redis_list(redis_client, "qc:metrics:screen_latency_ms")
-            if e2e_p95_ms == 0.0:
-                try:
-                    e2e_p95_ms = round(float(redis_client.get("qc:metrics:spark_processing_p95_ms") or 0), 2)
-                except Exception:
-                    pass
-
-            gold_rows, dq_checks = _read_gold_and_dq(redis_client)
             ws_clients = int(ws_client_count_fn()) if ws_client_count_fn else 0
             processed_total = max(0, kafka_total - lag)
 
             metrics = {
                 "sim_eps": sim_eps,
                 "kafka_eps": kafka_eps,
-                "partitions": partitions,
+                "partitions": cached_order_parts,
                 "stream_eps": stream_eps,
                 "lag": lag,
                 "hot_writes_ps": hot_writes_ps,
@@ -260,12 +250,12 @@ def start_beacon_loop(
                             "m": metrics,
                         },
                     )
-                    if not resp.ok: raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
+                    if not resp.ok:
+                        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
                     beacon_state.last_status = "connected"
                     beacon_state.last_sent_ts = time.time()
                     beacon_state.last_error = None
                     beacon_state.push_count += 1
-                    logger.info("Saarthi beacon #%d OK: %s", beacon_state.push_count, metrics)
                 except Exception as exc:
                     beacon_state.last_status = "error"
                     beacon_state.last_error = str(exc)
