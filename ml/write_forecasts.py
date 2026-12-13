@@ -336,7 +336,12 @@ def main():
 
                 live_units = prediction
                 window_count = live_window_counts.get(key, 0)
-
+                if window_count == 0:
+                    coverage_status = "no_demand_observed"
+                elif window_count < 48:
+                    coverage_status = "incomplete_coverage"
+                else:
+                    coverage_status = "live_complete"
             else:
                 prediction = float(history_units)
                 source = "historical_fallback"
@@ -347,6 +352,7 @@ def main():
 
                 live_units = None
                 window_count = None
+                coverage_status = "incomplete_coverage" if coverage["coverage_minutes"] > 0 else "no_data" 
 
             on_hand = int(inventory.get("on_hand", 0))
             reserved = int(inventory.get("reserved", 0))
@@ -375,6 +381,7 @@ def main():
                 "forecast_source": source,
                 "forecast_method": method,
                 "forecast_status": source,
+                "coverage_status": coverage_status,
 
                 "coverage_minutes": coverage["coverage_minutes"],
                 "coverage_started_at": coverage["coverage_started_at"],

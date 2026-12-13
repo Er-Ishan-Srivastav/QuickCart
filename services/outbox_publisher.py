@@ -1,9 +1,4 @@
-"""Reliable batched Redis Streams -> Kafka publisher.
-
-A Redis outbox record is acknowledged only after Kafka confirms the write.
-A crash between the Kafka ack and Redis XACK can cause replay; event_id is the
-stable deduplication key for downstream consumers.
-"""
+"""Reliable batched Redis Streams -> Kafka publisher with per-second EPS telemetry."""
 import json
 import time
 from kafka import KafkaProducer
@@ -36,6 +31,9 @@ def main():
     def acknowledge(message_id: str):
         r.xack(STREAM, GROUP, message_id)
         r.incr("qc:metrics:kafka_published")
+        sec_key = f"qc:metrics:events:{int(time.time())}"
+        r.incr(sec_key)
+        r.expire(sec_key, 30)
 
     while True:
         messages = []
@@ -46,7 +44,7 @@ def main():
             print(f"outbox pending recovery warning: {exc}", flush=True)
 
         if len(messages) < BATCH_SIZE:
-            batches = r.xreadgroup(GROUP, NAME, {STREAM: ">"}, count=BATCH_SIZE-len(messages), block=1000)
+            batches = r.xreadgroup(GROUP, NAME, {STREAM: ">"}, count=BATCH_SIZE - len(messages), block=1000)
             for _, batch in batches:
                 messages.extend(batch)
 

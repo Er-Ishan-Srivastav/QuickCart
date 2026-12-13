@@ -78,6 +78,20 @@ class OrderService:
                 stores.append({"store_id":sid,"latitude":float(x["latitude"]),"longitude":float(x["longitude"]),"store_name":x.get("store_name",sid)})
         return stores
 
+    def _emit_inventory_event(self, store_id: str, sku_id: str, delta: int, reason: str, order_id: str):
+        inv_evt = event_envelope(
+            "inventory_movement",
+            f"{store_id}:{sku_id}",
+            {
+                "store_id": store_id,
+                "sku_id": sku_id,
+                "quantity_delta": int(delta),
+                "reason": reason,
+                "order_id": order_id,
+            },
+        )
+        self.r.xadd("qc:outbox", {"topic": "inventory_event", "value": json.dumps(inv_evt, separators=(",", ":"))})
+
     def place_order(self, request: dict) -> dict:
         items = normalize_basket(request.get("items", []))
         lat,lon=float(request["customer_lat"]),float(request["customer_lon"])
@@ -85,8 +99,7 @@ class OrderService:
         order_id=request.get("order_id") or f"QC-{uuid4().hex[:12].upper()}"
         existing = self.get_order(order_id)
         if existing:
-            return existing  # idempotent retry for a client-supplied order_id
-        # Never trust a client-supplied cart total; calculate it from the reference catalogue.
+            return existing
         cart_value = 0.0
         for item in items:
             sku = self.r.hgetall(f"qc:sku:{item['sku_id']}")
@@ -97,7 +110,6 @@ class OrderService:
         if not candidates: raise RuntimeError("No stores are loaded; run reference-data bootstrap")
         reasons=[]
         for store in candidates:
-            # Check assortment first; then reservation Lua script rechecks stock atomically.
             eligible=self.r.sismember(f"qc:assortment:{store['store_id']}", items[0]["sku_id"])
             if not eligible: reasons.append(f"{store['store_id']}:assortment_mismatch"); continue
             all_listed=all(self.r.sismember(f"qc:assortment:{store['store_id']}",it["sku_id"]) for it in items)
@@ -121,6 +133,7 @@ class OrderService:
                 self.r.lpush("qc:metrics:ai_scoring_ms", eta["scoring_latency_ms"])
                 self.r.ltrim("qc:metrics:ai_scoring_ms", 0, 499)
                 for line in items:
+                    self._emit_inventory_event(store["store_id"], line["sku_id"], -int(line["quantity"]), "order_reservation", order_id)
                     stock=self.inventory.get_stock(store["store_id"],line["sku_id"])
                     if stock and stock["available"] == 0:
                         stockout_key=f"qc:stockout-alerted:{store['store_id']}:{line['sku_id']}"
@@ -198,6 +211,9 @@ class OrderService:
             if result == 1:
                 if status == "rider_assigned":
                     self.r.lpush("qc:events:debug", f"rider assigned {rider_id} to {order_id}")
+                if status == "cancelled":
+                    for item in updated["items"]:
+                        self._emit_inventory_event(updated["selected_store_id"], item["sku_id"], int(item["quantity"]), "order_cancelled", order_id)
                 return updated
             last_result = result
             if result == -2 and status == "rider_assigned":
@@ -221,4 +237,4 @@ class OrderService:
                     return max(0.0, distance)
             except (TypeError, ValueError, IndexError):
                 continue
-        return 2.0  # conservative fallback before available rider telemetry is present
+        return 2.0

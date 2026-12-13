@@ -31,7 +31,9 @@ def _window_fields(row):
 
 
 def write_microbatch(batch_df, batch_id: int):
-    if batch_df.rdd.isEmpty():
+    t_start = time.monotonic()
+    batch_count = batch_df.count()
+    if batch_count == 0:
         return
 
     latest_event_time = batch_df.agg(
@@ -126,6 +128,9 @@ def write_microbatch(batch_df, batch_id: int):
 
     pipe.hset("qc:stream:aggregations:health", mapping=health_updates)
     pipe.set(marker, "1", ex=86400)
+    batch_ms = round((time.monotonic() - t_start) * 1000, 2)
+    pipe.incrby("qc:metrics:spark_processed", int(batch_count))
+    pipe.set("qc:metrics:spark_processing_p95_ms", batch_ms)
     pipe.incrby("qc:metrics:spark_aggregation_batches", 1)
     pipe.incrby("qc:metrics:spark_aggregation_windows", len(store_rows) + len(sku_rows) + len(funnel_rows) + len(inventory_rows))
     pipe.execute()

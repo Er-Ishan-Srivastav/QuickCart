@@ -1,14 +1,16 @@
 """Apply inventory adjustments and rider telemetry to Redis.
 
-Order reservation is owned by the API/order service. This consumer never
-re-applies order sales to inventory; it only handles explicit inventory
-adjustment and rider-location topics.
+Order reservation/cancellation inventory events are already applied atomically by
+OrderService Lua scripts; this consumer deduplicates them for observability without
+double-mutating on_hand, while applying manual adjustments and restocks to Redis.
 """
 import json
 import time
 from kafka import KafkaConsumer
 from services.config import settings
 from services.redis_client import get_redis
+
+ORDER_LIFECYCLE_REASONS = {"order_reservation", "order_cancelled", "order_delivered"}
 
 APPLY_INVENTORY = """
 if redis.call('EXISTS',KEYS[1]) == 1 then return 0 end
@@ -90,33 +92,41 @@ def main():
                 raise ValueError("event_id is required")
             applied_event = True
             if message.topic == "inventory_event":
-                store_id, sku_id = payload["store_id"], payload["sku_id"]
-                delta = int(payload.get("quantity_delta", payload.get("qty_change", 0)))
-                stockout_event = {
-                    "event_id": f"stockout-{event_id}", "event_type": "stock_out", "schema_version": 1,
-                    "event_time": event.get("event_time"), "producer": "quickcart-operational-consumer",
-                    "entity_id": f"{store_id}:{sku_id}",
-                    "payload": {"store_id": store_id, "sku_id": sku_id, "reason": payload.get("reason", "inventory_adjustment")},
-                }
-                low_stock_event = {
-                    "event_id": f"lowstock-{event_id}", "event_type": "low_stock", "schema_version": 1,
-                    "event_time": event.get("event_time"), "producer": "quickcart-operational-consumer",
-                    "entity_id": f"{store_id}:{sku_id}",
-                    "payload": {"store_id": store_id, "sku_id": sku_id, "reason": payload.get("reason", "inventory_adjustment")},
-                }
-                applied = inventory_script(
-                    keys=[f"qc:processed:{event_id}", f"qc:inventory:{store_id}:{sku_id}",
-                          f"qc:stockout-alerted:{store_id}:{sku_id}", f"qc:lowstock-alerted:{store_id}:{sku_id}"],
-                    args=[delta, json.dumps(event), json.dumps(stockout_event, separators=(",", ":")),
-                          json.dumps(low_stock_event, separators=(",", ":"))],
-                )
-                if int(applied) == -1:
-                    r.xadd("qc:dead_letter", {"reason": "reserved_stock_invariant", "event": json.dumps(event)})
-                    r.incr("qc:metrics:dead_letter")
-                    applied_event = False
-                elif int(applied) == 0:
-                    r.incr("qc:metrics:duplicate_events")
-                    applied_event = False
+                reason = payload.get("reason", "inventory_adjustment")
+                if reason in ORDER_LIFECYCLE_REASONS:
+                    # Already applied atomically by OrderService Lua; record dedupe key only.
+                    if not r.set(f"qc:processed:{event_id}", "1", nx=True, ex=86400):
+                        r.incr("qc:metrics:duplicate_events")
+                        applied_event = False
+                else:
+                    store_id, sku_id = payload["store_id"], payload["sku_id"]
+                    delta = int(payload.get("quantity_delta", payload.get("qty_change", 0)))
+                    stockout_event = {
+                        "event_id": f"stockout-{event_id}", "event_type": "stock_out", "schema_version": 1,
+                        "event_time": event.get("event_time"), "producer": "quickcart-operational-consumer",
+                        "entity_id": f"{store_id}:{sku_id}",
+                        "payload": {"store_id": store_id, "sku_id": sku_id, "reason": reason},
+                    }
+                    low_stock_event = {
+                        "event_id": f"lowstock-{event_id}", "event_type": "low_stock", "schema_version": 1,
+                        "event_time": event.get("event_time"), "producer": "quickcart-operational-consumer",
+                        "entity_id": f"{store_id}:{sku_id}",
+                        "payload": {"store_id": store_id, "sku_id": sku_id, "reason": reason},
+                    }
+                    applied = inventory_script(
+                        keys=[f"qc:processed:{event_id}", f"qc:inventory:{store_id}:{sku_id}",
+                              f"qc:stockout-alerted:{store_id}:{sku_id}", f"qc:lowstock-alerted:{store_id}:{sku_id}"],
+                        args=[delta, json.dumps({"type": "inventory.updated", "event_time": event.get("event_time"), "data": payload}),
+                              json.dumps(stockout_event, separators=(",", ":")),
+                              json.dumps(low_stock_event, separators=(",", ":"))],
+                    )
+                    if int(applied) == -1:
+                        r.xadd("qc:dead_letter", {"reason": "reserved_stock_invariant", "event": json.dumps(event)})
+                        r.incr("qc:metrics:dead_letter")
+                        applied_event = False
+                    elif int(applied) == 0:
+                        r.incr("qc:metrics:duplicate_events")
+                        applied_event = False
             elif message.topic == "rider_location":
                 rider_id = payload["rider_id"]
                 rider_result = rider_script(
@@ -132,6 +142,9 @@ def main():
                     r.incr("qc:metrics:stale_rider_events")
                     applied_event = False
 
+            sec_key = f"qc:metrics:events:{int(time.time())}"
+            r.incr(sec_key)
+            r.expire(sec_key, 30)
             r.incr("qc:metrics:consumer_messages_handled")
             if applied_event:
                 r.incr("qc:metrics:operational_processed")
@@ -147,14 +160,11 @@ def main():
                 except Exception:
                     pass
 
-            # Batch commits: committing every message is too expensive for the 5k/sec target.
             if processed_since_commit >= 500 or time.monotonic() - last_commit >= 1:
                 consumer.commit()
                 processed_since_commit = 0
                 last_commit = time.monotonic()
         except Exception as exc:
-            # Do not commit past an unexpected processing error. Container restart will replay
-            # from the previous committed offset; event_id makes successfully applied writes safe.
             print(f"event failed topic={message.topic} offset={message.offset}: {exc}", flush=True)
             raise
 
