@@ -7,7 +7,7 @@ name = "quickcart-simulator"
 version = "0.1.0"
 description = "Synthetic Kafka event simulator for QuickCart"
 requires-python = ">=3.10"
-dependencies = ["kafka-python==2.0.2"]
+dependencies = ["kafka-python==2.0.3"]
 
 [project.scripts]
 quickcart-simulate = "quickcart_simulator.run:main"
