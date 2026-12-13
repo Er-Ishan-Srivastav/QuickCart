@@ -40,7 +40,7 @@ On Windows PowerShell, use .venv\Scripts\Activate.ps1 instead of the Git Bash ac
 Start the local Kafka broker using streaming/dev/docker-compose.yml first. Then:
 
 ~~~bash
-python -m quickcart_simulator.run --data-dir data/raw/dark_store_custom_dataset --brokers localhost:9094 --events-per-second 2 --duration-seconds 60
+python -m quickcart_simulator.run --data-dir data/raw/dark_store_custom_dataset --brokers localhost:9092 --events-per-second 2 --duration-seconds 60
 ~~~
 
 The simulator creates missing input topics with three partitions and replication factor one for local development. Existing topics with fewer than three partitions cause a clear error.
