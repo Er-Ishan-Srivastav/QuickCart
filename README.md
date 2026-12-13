@@ -4,6 +4,7 @@
 
 ### Real-Time Quick-Commerce Operations, AI Forecasting & Autonomous Fulfillment OS
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel%20%2B%20Render-10b981?logo=vercel&logoColor=white)](https://frontend-nine-liart-70.vercel.app)
 [![CI](https://github.com/Er-Ishan-Srivastav/QuickCart-Team5/actions/workflows/ci.yml/badge.svg)](https://github.com/Er-Ishan-Srivastav/QuickCart-Team5/actions/workflows/ci.yml)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -91,6 +92,8 @@ Every target below was measured live against the Docker Compose stack and commit
 | **PySpark microbatch lag under burst traffic** | `write_microbatch` invoked 6 separate Spark actions (`.count()`, `.agg()`, 4 `.collect()`s) without caching | Wrapped microbatches in `batch_df.persist()` / `unpersist()` and tuned shuffle partitions (`streaming/quickcart_aggregations.py`) | Eliminated 6× Kafka re-reads per microbatch |
 
 ---
+
+> **Live Interactive Demo:** [https://frontend-nine-liart-70.vercel.app](https://frontend-nine-liart-70.vercel.app) *(hosted on Vercel + Render Free in `CLOUD_DEMO_MODE` — allows live order placement, Redis Lua stockouts, 7 PM Rain Chaos Studio, Leaflet Fleet Map & FBT cart recommendations; allow ~30–50s on first load if the free Render container is waking from idle).*
 
 ## Quick Start (Docker Compose)
 
