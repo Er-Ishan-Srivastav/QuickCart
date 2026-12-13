@@ -4,7 +4,7 @@ This module independently consumes the three Siddhi-owned Kafka input topics and
 
 ## Local Kafka broker
 
-The Compose file starts a single-node KRaft Kafka broker for development. It exposes localhost:9094 to tools running on Windows.
+The Compose file starts a single-node KRaft Kafka broker for development. It exposes localhost:9092 to tools running on Windows.
 
 From the repository root:
 
@@ -29,7 +29,7 @@ The Kafka connector package is supplied to Spark at submit time.
 From the repository root, start the job in one terminal:
 
 ~~~bash
-spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 streaming/jobs/quickcart_stream.py --brokers localhost:9094 --output-dir streaming/output
+spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 streaming/jobs/quickcart_stream.py --brokers localhost:9092 --output-dir streaming/output
 ~~~
 
 The job subscribes to order_event, inventory_event and rider_location. It starts from earliest offsets when no checkpoint exists. Keep this terminal running.
@@ -42,7 +42,7 @@ Open a second terminal, activate the same virtual environment, and run:
 source .venv/Scripts/activate
 python -m pip install -r simulator/requirements.txt
 python -m pip install -e ./simulator
-python -m quickcart_simulator.run --data-dir data/raw/dark_store_custom_dataset --brokers localhost:9094 --events-per-second 2 --duration-seconds 60
+python -m quickcart_simulator.run --data-dir data/raw/dark_store_custom_dataset --brokers localhost:9092 --events-per-second 2 --duration-seconds 60
 ~~~
 
 The simulator creates missing topics with at least three partitions before publishing. It uses the store, SKU and assortment reference files locally.
