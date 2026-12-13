@@ -37,6 +37,18 @@ Built during the **C-DAC PGCP-BDA 36-Hour Real-Time Big Data Hackathon (Team 5)*
 
 ---
 
+## SaaS Operations Console Preview
+
+| Executive Ops & QuickCart Data Plane | Workflow & Chaos Studio |
+| :---: | :---: |
+| ![Executive Ops & QuickCart Data Plane](docs/screenshots/01_executive_ops.png) | ![Workflow & Chaos Studio](docs/screenshots/02_chaos_studio.png) |
+
+| Customer Storefront & FBT Recommendations | Orders Queue & Live MMR Fleet Map |
+| :---: | :---: |
+| ![Customer Storefront & FBT Recommendations](docs/screenshots/03_storefront_fbt.png) | ![Orders Queue & Live MMR Fleet Map](docs/screenshots/04_orders_radar.png) |
+
+---
+
 ## Key Capabilities
 
 | Workspace / Subsystem | Engineering Highlights |
