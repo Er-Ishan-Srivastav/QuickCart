@@ -109,7 +109,7 @@ def _worker(
 
     while time.monotonic() - start < duration:
         now = time.monotonic()
-        if now - last_ts_update >= 0.2:
+        if now - last_ts_update >= 0.05:
             ts_bytes = datetime.now(timezone.utc).isoformat().encode("utf-8")
             last_ts_update = now
 

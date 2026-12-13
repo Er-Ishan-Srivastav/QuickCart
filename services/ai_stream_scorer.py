@@ -1,4 +1,4 @@
-"""Low-CPU, high-throughput Kafka streaming AI ETA scorer (5,000+ orders/sec)."""
+"""Multi-replica high-throughput Kafka streaming AI ETA scorer (5,000+ orders/sec)."""
 import json
 import time
 from datetime import datetime, timezone
@@ -22,9 +22,9 @@ def main():
         group_id="quickcart-ai-eta-scorer-v1",
         auto_offset_reset="latest",
         enable_auto_commit=False,
-        max_poll_records=2000,
-        fetch_min_bytes=16384,
-        fetch_max_wait_ms=100,
+        max_poll_records=500,
+        fetch_min_bytes=8192,
+        fetch_max_wait_ms=50,
     )
     print(f"AI Stream Scorer started (model={eta_predictor.model_version})", flush=True)
 
@@ -34,7 +34,7 @@ def main():
     last_lag_check = 0.0
 
     while True:
-        records_map = consumer.poll(timeout_ms=200, max_records=2000)
+        records_map = consumer.poll(timeout_ms=150, max_records=500)
         if not records_map:
             continue
 
@@ -106,7 +106,7 @@ def main():
         pipe.expire(sec_key, 30)
 
         now_mono = time.monotonic()
-        if now_mono - last_ws_pub >= 0.6:
+        if now_mono - last_ws_pub >= 0.4:
             ws_evt = {
                 "type": "ai.batch_scored",
                 "event_time": latest_event_time or now_iso,
@@ -124,17 +124,21 @@ def main():
         pipe.execute()
 
         uncommitted += n
-        if uncommitted >= 2000 or (now_mono - last_commit) >= 1.0:
+        if uncommitted >= 1000 or (now_mono - last_commit) >= 1.0:
             consumer.commit()
             uncommitted = 0
             last_commit = now_mono
 
-        if now_mono - last_lag_check >= 5.0:
+        if now_mono - last_lag_check >= 4.0:
             try:
                 assigned = consumer.assignment()
-                ends = consumer.end_offsets(assigned) if assigned else {}
-                ai_lag = sum(max(0, end - consumer.position(tp)) for tp, end in ends.items())
-                r.set("qc:metrics:ai_consumer_lag", str(ai_lag), ex=30)
+                if assigned:
+                    ends = consumer.end_offsets(assigned)
+                    lag_pipe = r.pipeline(transaction=False)
+                    for tp, end in ends.items():
+                        lag_pipe.hset("qc:metrics:ai_lag_parts", str(tp.partition), str(max(0, end - consumer.position(tp))))
+                    lag_pipe.expire("qc:metrics:ai_lag_parts", 30)
+                    lag_pipe.execute()
                 last_lag_check = now_mono
             except Exception:
                 pass

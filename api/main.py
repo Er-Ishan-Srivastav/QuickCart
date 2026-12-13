@@ -304,42 +304,76 @@ def list_stores():
     return out
 
 
+_PRODUCTS_CACHE = {"ts": 0.0, "data": []}
+_INV_HEALTH_CACHE = {"ts": 0.0, "low_stock": [], "low_stock_count": 0, "inventory_health": []}
+
+
 @app.get("/api/v1/products")
 def list_products(q: str | None = None, limit: int = 100, include_availability: bool = False):
     limit = max(1, min(limit, 2000))
-    ids = sorted(r.scan_iter(match="qc:sku:*"))
-    out = []
     query = (q or "").strip().lower()
-    for key in ids:
-        product = r.hgetall(key)
-        product["sku_id"] = key.rsplit(":", 1)[-1]
-        if not query or query in (product.get("product_name", "") + " " + product.get("category", "")).lower():
-            out.append(product)
-        if len(out) >= limit:
-            break
-    if include_availability and out:
+    now_t = time.monotonic()
+
+    if not _PRODUCTS_CACHE["data"] or (now_t - _PRODUCTS_CACHE["ts"]) > 30.0:
+        store_ids = sorted(r.smembers("qc:stores"))
+        sku_set: set[str] = set()
+        if store_ids:
+            ap = r.pipeline(transaction=False)
+            for sid in store_ids:
+                ap.smembers(f"qc:assortment:{sid}")
+            for members in ap.execute():
+                sku_set.update(members or ())
+        sku_ids = sorted(sku_set) if sku_set else [k.rsplit(":", 1)[-1] for k in sorted(r.scan_iter(match="qc:sku:*"))]
+
+        full = []
+        for off in range(0, len(sku_ids), 500):
+            chunk = sku_ids[off:off + 500]
+            pp = r.pipeline(transaction=False)
+            for sku in chunk:
+                pp.hgetall(f"qc:sku:{sku}")
+            for sku, prod in zip(chunk, pp.execute()):
+                if prod:
+                    prod["sku_id"] = sku
+                    full.append(prod)
+
+        # Compute availability using store_ids -> assortment (no keyspace scan)
         reads = []
-        for product in out:
-            sku = product["sku_id"]
-            store_ids = sorted(r.smembers(f"qc:sku_stores:{sku}"))
-            for store_id in store_ids:
-                reads.append((product, store_id))
-        pipe = r.pipeline(transaction=False)
-        for product, store_id in reads:
-            pipe.hmget(f"qc:inventory:{store_id}:{product['sku_id']}", "on_hand", "reserved")
-        values = pipe.execute() if reads else []
-        summary = {p["sku_id"]: {"available_units": 0, "stores_with_stock": 0} for p in out}
-        for (product, store_id), row in zip(reads, values):
-            if not row or row[0] is None:
-                continue
-            available = max(0, int(row[0]) - int(row[1] or 0))
-            summary[product["sku_id"]]["available_units"] += available
-            summary[product["sku_id"]]["stores_with_stock"] += int(available > 0)
-        for product in out:
-            stats = summary[product["sku_id"]]
-            product.update(stats)
-            product["is_available_anywhere"] = stats["available_units"] > 0
-    return out
+        if full:
+            sp = r.pipeline(transaction=False)
+            for prod in full:
+                sp.smembers(f"qc:sku_stores:{prod['sku_id']}")
+            for prod, sids in zip(full, sp.execute()):
+                for sid in (sids or ()):
+                    reads.append((prod["sku_id"], sid))
+
+        summary = {prod["sku_id"]: {"available_units": 0, "stores_with_stock": 0} for prod in full}
+        for off in range(0, len(reads), 1000):
+            chunk = reads[off:off + 1000]
+            ip = r.pipeline(transaction=False)
+            for sku, sid in chunk:
+                ip.hmget(f"qc:inventory:{sid}:{sku}", "on_hand", "reserved")
+            for (sku, _sid), row in zip(chunk, ip.execute()):
+                if not row or row[0] is None:
+                    continue
+                avail = max(0, int(row[0]) - int(row[1] or 0))
+                summary[sku]["available_units"] += avail
+                summary[sku]["stores_with_stock"] += int(avail > 0)
+
+        for prod in full:
+            st = summary[prod["sku_id"]]
+            prod.update(st)
+            prod["is_available_anywhere"] = st["available_units"] > 0
+
+        _PRODUCTS_CACHE["data"] = full
+        _PRODUCTS_CACHE["ts"] = now_t
+
+    src = _PRODUCTS_CACHE["data"]
+    if not query:
+        return src[:limit]
+    return [
+        prod for prod in src
+        if query in (prod.get("product_name", "") + " " + prod.get("category", "") + " " + prod.get("sku_id", "")).lower()
+    ][:limit]
 
 
 @app.get("/api/v1/stores/{store_id}/inventory")
@@ -420,74 +454,92 @@ def update_order(order_id: str, body: StatusRequest):
 
 @app.get("/api/v1/riders")
 def list_riders():
+    rider_ids = r.zrange("qc:riders:geo", 0, -1)
+    if not rider_ids:
+        return []
+    pipe = r.pipeline(transaction=False)
+    for rid in rider_ids:
+        pipe.hgetall(f"qc:rider:{rid}")
     riders = []
-    for key in r.scan_iter(match="qc:rider:*"):
-        if ":assignment:" in key:
-            continue
-        item = r.hgetall(key)
+    for rid, item in zip(rider_ids, pipe.execute()):
         if item and item.get("lat") is not None:
-            riders.append({"rider_id": key.rsplit(":", 1)[-1], **item})
+            riders.append({"rider_id": rid, **item})
     return riders
 
 
 @app.get("/api/v1/ops/overview")
 def ops_overview():
+    active_ids = list(r.smembers("qc:orders:active"))
     active = []
-    for order_id in r.smembers("qc:orders:active"):
-        raw = r.hget(f"qc:order:{order_id}", "order_json")
-        if raw:
-            o = json.loads(raw)
-            if o.get("status") not in {"delivered", "cancelled"}:
-                active.append(o)
+    if active_ids:
+        op = r.pipeline(transaction=False)
+        for oid in active_ids:
+            op.hget(f"qc:order:{oid}", "order_json")
+        for raw in op.execute():
+            if raw:
+                o = json.loads(raw)
+                if o.get("status") not in {"delivered", "cancelled"}:
+                    active.append(o)
     active.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-    low = []
-    inventory_keys = list(r.scan_iter(match="qc:inventory:*", count=1000))
-    health = {
-        sid: {
-            "store_id": sid, "active_skus": 0, "capacity_units": 0, "on_hand_units": 0,
-            "reserved_units": 0, "available_units": 0, "low_stock_skus": 0, "out_of_stock_skus": 0,
+
+    now_t = time.monotonic()
+    if not _INV_HEALTH_CACHE["inventory_health"] or (now_t - _INV_HEALTH_CACHE["ts"]) > 10.0:
+        store_ids = sorted(r.smembers("qc:stores"))
+        health = {
+            sid: {
+                "store_id": sid, "active_skus": 0, "capacity_units": 0, "on_hand_units": 0,
+                "reserved_units": 0, "available_units": 0, "low_stock_skus": 0, "out_of_stock_skus": 0,
+            }
+            for sid in store_ids
         }
-        for sid in r.smembers("qc:stores")
-    }
-    for offset in range(0, len(inventory_keys), 500):
-        chunk = inventory_keys[offset:offset + 500]
-        pipe = r.pipeline(transaction=False)
-        for key in chunk:
-            pipe.hmget(key, "on_hand", "reserved", "reorder_point", "capacity")
-        for key, values in zip(chunk, pipe.execute()):
-            on_hand, reserved, reorder, capacity = values
-            if on_hand is None:
-                continue
-            _, sid, sku = key.split(":", 2)
-            on_hand = int(on_hand)
-            reserved = int(reserved or 0)
-            available = max(0, on_hand - reserved)
-            item = health.setdefault(
-                sid,
-                {
-                    "store_id": sid, "active_skus": 0, "capacity_units": 0, "on_hand_units": 0,
-                    "reserved_units": 0, "available_units": 0, "low_stock_skus": 0, "out_of_stock_skus": 0,
-                },
-            )
-            item["active_skus"] += 1
-            item["capacity_units"] += int(capacity or 0)
-            item["on_hand_units"] += on_hand
-            item["reserved_units"] += reserved
-            item["available_units"] += available
-            if available <= int(reorder or 0):
-                item["low_stock_skus"] += 1
-                low.append({"store_id": sid, "sku_id": sku, "available": available, "reorder_point": int(reorder or 0)})
-            if available == 0:
-                item["out_of_stock_skus"] += 1
-    for item in health.values():
-        capacity = item["capacity_units"]
-        item["stock_coverage_pct"] = round(100 * item["available_units"] / capacity, 2) if capacity else 0.0
-    inventory_health = sorted(health.values(), key=lambda x: x["stock_coverage_pct"])
+        pairs = []
+        if store_ids:
+            ap = r.pipeline(transaction=False)
+            for sid in store_ids:
+                ap.smembers(f"qc:assortment:{sid}")
+            for sid, skus in zip(store_ids, ap.execute()):
+                for sku in (skus or ()):
+                    pairs.append((sid, sku))
+
+        low = []
+        for off in range(0, len(pairs), 1000):
+            chunk = pairs[off:off + 1000]
+            ip = r.pipeline(transaction=False)
+            for sid, sku in chunk:
+                ip.hmget(f"qc:inventory:{sid}:{sku}", "on_hand", "reserved", "reorder_point", "capacity")
+            for (sid, sku), values in zip(chunk, ip.execute()):
+                on_hand, reserved, reorder, capacity = values
+                if on_hand is None:
+                    continue
+                on_hand = int(on_hand)
+                reserved = int(reserved or 0)
+                available = max(0, on_hand - reserved)
+                item = health[sid]
+                item["active_skus"] += 1
+                item["capacity_units"] += int(capacity or 0)
+                item["on_hand_units"] += on_hand
+                item["reserved_units"] += reserved
+                item["available_units"] += available
+                if available <= int(reorder or 0):
+                    item["low_stock_skus"] += 1
+                    low.append({"store_id": sid, "sku_id": sku, "available": available, "reorder_point": int(reorder or 0)})
+                if available == 0:
+                    item["out_of_stock_skus"] += 1
+
+        for item in health.values():
+            cap = item["capacity_units"]
+            item["stock_coverage_pct"] = round(100 * item["available_units"] / cap, 2) if cap else 0.0
+
+        _INV_HEALTH_CACHE["low_stock"] = low[:100]
+        _INV_HEALTH_CACHE["low_stock_count"] = len(low)
+        _INV_HEALTH_CACHE["inventory_health"] = sorted(health.values(), key=lambda x: x["stock_coverage_pct"])
+        _INV_HEALTH_CACHE["ts"] = now_t
+
     return {
         "active_orders": len(active),
-        "low_stock_count": len(low),
-        "low_stock": low[:100],
-        "inventory_health": inventory_health,
+        "low_stock_count": _INV_HEALTH_CACHE["low_stock_count"],
+        "low_stock": _INV_HEALTH_CACHE["low_stock"],
+        "inventory_health": _INV_HEALTH_CACHE["inventory_health"],
         "orders": active[:100],
     }
 
@@ -626,6 +678,7 @@ def ops_telemetry():
             "last_sent_ts": beacon_state.last_sent_ts,
             "push_count": beacon_state.push_count,
             "error": beacon_state.last_error,
+            "last_response": beacon_state.last_response,
             "metrics": beacon_state.last_payload,
         },
         "kafka_topics": beacon_state.topic_offsets,

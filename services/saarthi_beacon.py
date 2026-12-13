@@ -40,6 +40,7 @@ class BeaconState:
         self.last_error: Optional[str] = None
         self.push_count: int = 0
         self.topic_offsets: dict = {}
+        self.last_response: Optional[str] = None
 
 
 beacon_state = BeaconState()
@@ -196,7 +197,8 @@ def start_beacon_loop(
 
                 stream_eps = round(max(spark_eps, consumer_stream_eps), 2)
 
-                lag = int(redis_client.get("qc:metrics:consumer_lag") or 0) + int(redis_client.get("qc:metrics:ai_consumer_lag") or 0)
+                ai_parts = redis_client.hgetall("qc:metrics:ai_lag_parts") or {}
+                lag = int(redis_client.get("qc:metrics:consumer_lag") or 0) + sum(int(v or 0) for v in ai_parts.values())
 
                 sim_override = redis_client.get("qc:metrics:sim_eps")
                 if sim_override is not None and float(sim_override) > 0:
@@ -255,7 +257,9 @@ def start_beacon_loop(
                     beacon_state.last_status = "connected"
                     beacon_state.last_sent_ts = time.time()
                     beacon_state.last_error = None
+                    beacon_state.last_response = resp.text[:400]
                     beacon_state.push_count += 1
+                    logger.info("Saarthi #%d OK | metrics=%s | resp=%s", beacon_state.push_count, metrics, beacon_state.last_response)
                 except Exception as exc:
                     beacon_state.last_status = "error"
                     beacon_state.last_error = str(exc)
