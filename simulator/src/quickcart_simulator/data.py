@@ -63,6 +63,12 @@ def _float(value, field_name: str) -> float:
         raise ValueError(f"Invalid numeric value for {field_name}: {value!r}") from exc
 
 
+def _is_active(value: object) -> bool:
+    return str(value).strip().lower() not in {
+        "0", "false", "no", "n", "inactive", "disabled", "off"
+    }
+
+
 def load_reference_data(data_dir: str | Path) -> ReferenceData:
     """Load stores, SKU prices and valid store-SKU assortment pairs."""
     root = Path(data_dir)
@@ -90,7 +96,10 @@ def load_reference_data(data_dir: str | Path) -> ReferenceData:
         sku_id = str(_value(row, ("sku_id", "product_id", "item_id", "sku_code"))).strip()
         raw_price = _value(
             row,
-            ("unit_price", "selling_price", "sale_price", "price", "mrp", "unit_mrp", "price_inr"),
+            (
+                "unit_price", "selling_price", "sale_price", "price", "mrp",
+                "unit_mrp", "price_inr", "list_price_inr",
+            ),
             required=False,
             default="0",
         )
@@ -104,14 +113,24 @@ def load_reference_data(data_dir: str | Path) -> ReferenceData:
         sku_id = str(_value(row, ("sku_id", "product_id", "item_id", "sku_code"))).strip()
         if store_id not in store_ids or sku_id not in sku_ids:
             continue
-        active = str(
-            _value(row, ("is_active", "active", "assortment_status"), required=False, default="true")
-        ).strip().lower()
-        if active in {"0", "false", "no", "inactive", "disabled"}:
+
+        # Exact names in the supplied dataset are assortment_active_flag and
+        # sku_capacity_units. Generic aliases remain for compatible variants.
+        active_value = _value(
+            row,
+            ("assortment_active_flag", "is_active", "active", "assortment_status"),
+            required=False,
+            default="true",
+        )
+        if not _is_active(active_value):
             continue
+
         capacity_raw = _value(
             row,
-            ("max_capacity", "maximum_capacity", "capacity", "max_stock", "max_units"),
+            (
+                "sku_capacity_units", "max_capacity", "maximum_capacity",
+                "capacity", "max_stock", "max_units",
+            ),
             required=False,
             default=None,
         )
