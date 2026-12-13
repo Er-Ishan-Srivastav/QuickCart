@@ -32,7 +32,7 @@ import { RestockInspectorDrawer, StockAdjustModal } from './components/RestockDr
 import { ScenarioStudio } from './components/ScenarioStudio.jsx';
 import { FleetMap, LiveAreaChart, OutcomeDonutChart } from './components/SparkCharts.jsx';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = (import.meta.env.VITE_API_BASE || import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 const money = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n || 0));
 
@@ -219,7 +219,7 @@ export default function App() {
         },
       ]);
     } catch {
-      showToast('API unreachable. Verify Docker containers are running on port 8000.', true);
+      showToast('Connecting to QuickCart backend… (Render free-tier containers wake in ~30–60s on first visit; local Docker uses port 8000).', true);
     }
   }, [showToast]);
 
