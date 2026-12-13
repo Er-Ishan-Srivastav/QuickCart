@@ -5,7 +5,7 @@
 ### Real-Time Quick-Commerce Operations, AI Forecasting & Autonomous Fulfillment OS
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel%20%2B%20Render-10b981?logo=vercel&logoColor=white)](https://frontend-nine-liart-70.vercel.app)
-[![CI](https://github.com/Er-Ishan-Srivastav/QuickCart-Team5/actions/workflows/ci.yml/badge.svg)](https://github.com/Er-Ishan-Srivastav/QuickCart-Team5/actions/workflows/ci.yml)
+[![CI](https://github.com/Er-Ishan-Srivastav/QuickCart-/actions/workflows/ci.yml/badge.svg)](https://github.com/Er-Ishan-Srivastav/QuickCart-/actions/workflows/ci.yml)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-3.9%20KRaft-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
@@ -16,7 +16,7 @@
 
 **5,586 avg events/s x 11 min** · **200/200 Zero-Loss Broker Failover** · **12.5 ms WebSocket Push p95** · **13/13 Lakehouse DQ Checks**
 
-[Architecture](docs/ARCHITECTURE_DIAGRAM.md) · [Presentation Deck](docs/QuickCart_Team5_Presentation.pptx) · [Verified Proofs](#verified-performance--reliability-scorecard) · [Quick Start](#quick-start-docker-compose)
+[Architecture](docs/ARCHITECTURE_DIAGRAM.md) · [Presentation Deck](docs/QuickCart__Presentation.pptx) · [Verified Proofs](#verified-performance--reliability-scorecard) · [Quick Start](#quick-start-docker-compose)
 
 </div>
 
@@ -26,7 +26,7 @@
 
 **QuickCart Cloud** is an end-to-end 7-layer real-time data engineering and full-stack operations platform built for 10-minute dark-store grocery delivery across 20 Navi Mumbai dark stores, 2,000 SKUs, and 24,000 active store-SKU inventory pairs.
 
-Built during the **C-DAC PGCP-BDA 36-Hour Real-Time Big Data Hackathon (Team 5)**, it combines atomic whole-basket inventory control in Redis Lua, a 3-broker Kafka KRaft event backbone, PySpark Structured Streaming and Medallion Batch ETL, real-time ML inference, a Market-Basket recommendation engine, and a 6-workspace WebSocket-driven SaaS Operations Console.
+Built during the **C-DAC PGCP-BDA 36-Hour Real-Time Big Data Hackathon ()**, it combines atomic whole-basket inventory control in Redis Lua, a 3-broker Kafka KRaft event backbone, PySpark Structured Streaming and Medallion Batch ETL, real-time ML inference, a Market-Basket recommendation engine, and a 6-workspace WebSocket-driven SaaS Operations Console.
 
 ---
 
@@ -99,9 +99,8 @@ Every target below was measured live against the Docker Compose stack and commit
 
 ```bash
 # 1. Clone and configure environment
-git clone https://github.com/Er-Ishan-Srivastav/QuickCart-Team5.git
-cd QuickCart-Team5
-cp .env.example .env
+git clone https://github.com/Er-Ishan-Srivastav/QuickCart-.git
+cd QuickCart-cp .env.example .env
 
 # 2. Boot Redis, 3 Kafka KRaft brokers, FastAPI, Outbox, Operational Consumer & AI Scorers
 docker compose --env-file .env -f infra/docker-compose.yml up -d --build --scale ai-scorer=4
@@ -139,7 +138,7 @@ docker start infra-kafka2-1
 ## Project Structure
 
 ```text
-QuickCart-Team5/
+QuickCart-/
 ├── api/                    # FastAPI control plane, WebSocket push, FBT & Ops APIs
 ├── services/               # Redis Lua inventory, OrderService, Outbox, Consumers, AI Scorer, Chaos Studio
 ├── streaming/              # PySpark 3.5.3 Bronze ingestion & 5-minute Redis aggregations
@@ -159,9 +158,7 @@ QuickCart-Team5/
 ## Deliverables & Documentation
 
 - **Architecture Diagram:** [`docs/ARCHITECTURE_DIAGRAM.md`](docs/ARCHITECTURE_DIAGRAM.md) · [`docs/architecture_diagram.png`](docs/architecture_diagram.png)
-- **Executive Presentation Deck (9 Slides):** [`docs/QuickCart_Team5_Presentation.pptx`](docs/QuickCart_Team5_Presentation.pptx)
+- **Executive Presentation Deck (9 Slides):** [`docs/QuickCart__Presentation.pptx`](docs/QuickCart__Presentation.pptx)
 - **Detailed Implementation & Verification Report:** [`QUICKCART_PROJECT_STATUS.md`](QUICKCART_PROJECT_STATUS.md)
 
-## Team 5
-
-Built by **Ishan Srivastav** (Team Lead · Platform & Analytics), **Ankita Rajendra Hiwale** (ML), **Harshavardhan Tarachand Dhole** (Full-Stack), **Kshitij Dhiraj Jaiswal** (QA & Reliability), **Rutik Bhupal Dhere** (Batch ETL), and **Siddhi Sandip Patil** (Streaming).
+## Built by **Ishan Srivastav** (Team Lead · Platform & Analytics), **Ankita Rajendra Hiwale** (ML), **Harshavardhan Tarachand Dhole** (Full-Stack), **Kshitij Dhiraj Jaiswal** (QA & Reliability), **Rutik Bhupal Dhere** (Batch ETL), and **Siddhi Sandip Patil** (Streaming).

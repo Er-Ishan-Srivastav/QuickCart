@@ -1,4 +1,4 @@
-"""Generate QuickCart Team 5 high-resolution architecture PNG and 9-slide executive PPTX."""
+"""Generate QuickCart high-resolution architecture PNG and 9-slide executive PPTX."""
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -63,7 +63,7 @@ def generate_architecture_png(out_path: Path, scale: dict, failover: dict, dq: d
     f_badge = _pil_font(21, bold=True)
 
     # Header
-    draw.text((70, 44), "C-DAC PGCP-BDA REAL-TIME BIG DATA HACKATHON  ·  TEAM 5", fill=(129, 140, 248), font=f_eyebrow)
+    draw.text((70, 44), "C-DAC PGCP-BDA REAL-TIME BIG DATA HACKATHON  ·  QuickCart", fill=(129, 140, 248), font=f_eyebrow)
     draw.text((70, 82), "QuickCart Cloud — 7-Layer Real-Time Operations Architecture", fill=(243, 246, 255), font=f_h1)
 
     # Top badges
@@ -221,7 +221,7 @@ def _new_slide(prs: Presentation, eyebrow: str, title: str, slide_num: int):
     # Footer
     ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.12), Inches(12.2), Inches(0.28))
     fp = ft.text_frame.paragraphs[0]
-    fp.text = f"QuickCart Cloud  ·  Team 5  ·  C-DAC PGCP-BDA Real-Time Big Data Hackathon                                                                                    Slide {slide_num} / 9"
+    fp.text = f"QuickCart Cloud  ·  C-DAC PGCP-BDA Real-Time Big Data Hackathon                                                                                    Slide {slide_num} / 9"
     fp.font.size = Pt(9.5)
     fp.font.color.rgb = DIM
     fp.font.name = "Segoe UI"
@@ -313,7 +313,7 @@ def generate_pptx(out_path: Path, arch_png: Path, scale: dict, failover: dict, d
     s1 = _new_slide(prs, "", "", 1)
     tb = s1.shapes.add_textbox(Inches(0.8), Inches(1.1), Inches(11.7), Inches(0.4))
     p = tb.text_frame.paragraphs[0]
-    p.text = "C-DAC PGCP-BDA  ·  REAL-TIME BIG DATA HACKATHON  ·  TEAM 5"
+    p.text = "C-DAC PGCP-BDA  ·  REAL-TIME BIG DATA HACKATHON  ·  QuickCart"
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = CYAN
@@ -343,7 +343,7 @@ def generate_pptx(out_path: Path, arch_png: Path, scale: dict, failover: dict, d
 
     repo_tb = s1.shapes.add_textbox(Inches(0.8), Inches(6.1), Inches(11.7), Inches(0.5))
     rp = repo_tb.text_frame.paragraphs[0]
-    rp.text = "Repository: github.com/Er-Ishan-Srivastav/QuickCart-Team5  (branch: develop)   ·   13 December 2026"
+    rp.text = "Repository: github.com/Er-Ishan-Srivastav/QuickCart-(branch: develop)   ·   13 December 2026"
     rp.font.size = Pt(12.5)
     rp.font.color.rgb = DIM
     rp.font.name = "Consolas"
@@ -535,7 +535,7 @@ def generate_pptx(out_path: Path, arch_png: Path, scale: dict, failover: dict, d
         INDIGO,
     )
     _add_card(
-        s9, 6.8, 1.35, 5.95, 5.45, "Team 5 Role-to-Layer Q&A Ownership",
+        s9, 6.8, 1.35, 5.95, 5.45, "Role-to-Layer Q&A Ownership",
         [
             "Team Lead / Platform & Analytics: System architecture, FastAPI control plane, Redis Lua atomic scripts, Transactional Outbox & Saarthi telemetry.",
             "Data Engineer (Streaming): 3-broker Kafka KRaft (RF=3/ISR>=2), outbox publisher, operational consumer dedupe & PySpark 3.5.3 streaming.",
@@ -557,7 +557,7 @@ def main():
     dq = _load_json("data/lake/gold/live_dq_report.json", {})
 
     arch_png = DOCS / "architecture_diagram.png"
-    pptx_path = DOCS / "QuickCart_Team5_Presentation.pptx"
+    pptx_path = DOCS / "QuickCart__Presentation.pptx"
 
     generate_architecture_png(arch_png, scale, failover, dq)
     generate_pptx(pptx_path, arch_png, scale, failover, dq)

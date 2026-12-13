@@ -48,9 +48,8 @@ Run Docker/Spark integration checks whenever the local environment is available.
 The five contributors work only on their own feature branch. They must not push to `develop` or `main`.
 
 ```bash
-git clone https://github.com/Er-Ishan-Srivastav/QuickCart-Team5.git
-cd QuickCart-Team5
-git fetch origin
+git clone https://github.com/Er-Ishan-Srivastav/QuickCart-.git
+cd QuickCart-git fetch origin
 git switch --track origin/feature/<your-assigned-branch>
 ```
 

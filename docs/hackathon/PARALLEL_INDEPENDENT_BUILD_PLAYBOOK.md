@@ -1,6 +1,6 @@
-# QuickCart Team 5 — Parallel Independent Build Playbook
+# QuickCart Parallel Independent Build Playbook
 
-**C-DAC PGCP-BDA | Real-Time Big Data Hackathon | Team 5**  
+**C-DAC PGCP-BDA | Real-Time Big Data Hackathon | **  
 **Purpose:** Let each member build and verify their own module independently before Ishan begins platform integration.
 
 ---
@@ -116,12 +116,11 @@ Use the email associated with your GitHub account, or your GitHub noreply addres
 
 ### 4.2 Clone the shared repository
 
-Replace `<OWNER>` with the GitHub username or organisation that owns `QuickCart-Team5`:
+Replace `<OWNER>` with the GitHub username or organisation that owns `QuickCart-`:
 
 ```bash
-git clone https://github.com/<OWNER>/QuickCart-Team5.git
-cd QuickCart-Team5
-git fetch origin
+git clone https://github.com/<OWNER>/QuickCart-.git
+cd QuickCart-git fetch origin
 git branch -a
 ```
 

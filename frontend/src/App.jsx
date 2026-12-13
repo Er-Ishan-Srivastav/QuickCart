@@ -481,7 +481,7 @@ export default function App() {
           <QuickCartLogoMark size={42} />
           <div>
             <div className="brand-title">QuickCart Cloud</div>
-            <div className="brand-sub">Team 5 · Autonomous Ops OS</div>
+            <div className="brand-sub">Autonomous Ops OS</div>
           </div>
         </div>
 
@@ -1002,7 +1002,7 @@ export default function App() {
                     ))}
                   </div>
                   <div style={{ marginTop: 12, fontSize: 13.5, color: '#6c80a6' }}>
-                    Last push: {beacon.last_sent_ts ? new Date(beacon.last_sent_ts * 1000).toLocaleString('en-IN') : 'Pending'} · Team 5 · Hack 1
+                    Last push: {beacon.last_sent_ts ? new Date(beacon.last_sent_ts * 1000).toLocaleString('en-IN') : 'Pending'} · Hack 1
                   </div>
                 </div>
 

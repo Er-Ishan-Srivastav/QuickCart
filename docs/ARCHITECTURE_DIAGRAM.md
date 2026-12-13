@@ -1,4 +1,4 @@
-# QuickCart Cloud — System Architecture (Team 5)
+# QuickCart Cloud — System Architecture ()
 
 **C-DAC PGCP-BDA Real-Time Big Data Hackathon · Branch `develop`**
 

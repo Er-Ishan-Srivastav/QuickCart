@@ -1,4 +1,4 @@
-# QuickCart Team 5 — Individual Work & Integration Guide
+# QuickCart Individual Work & Integration Guide
 
 **Project:** QuickCart — 10-minute grocery delivery  
 **Team:** 5  
@@ -24,7 +24,7 @@ This guide follows the agreed ownership:
 
 ### 1.1 Open the project
 
-Open the repository root (`QuickCart-Team5`) in VS Code. Do not open only an individual subfolder. The root contains shared documentation, configuration and module boundaries.
+Open the repository root (`QuickCart-`) in VS Code. Do not open only an individual subfolder. The root contains shared documentation, configuration and module boundaries.
 
 Read these files before coding:
 
@@ -37,9 +37,8 @@ Read these files before coding:
 ### 1.2 Clone and enter your assigned branch
 
 ```bash
-git clone https://github.com/<OWNER>/QuickCart-Team5.git
-cd QuickCart-Team5
-git fetch origin
+git clone https://github.com/<OWNER>/QuickCart-.git
+cd QuickCart-git fetch origin
 ```
 
 Use the branch assigned in the team table. Example for Siddhi:
@@ -80,7 +79,7 @@ Open a Pull Request with **base = `develop`** and **compare = your feature branc
 ### 1.4 Repository map — where work belongs
 
 ```text
-QuickCart-Team5/
+QuickCart-/
 ├── api/                  # Harsh: FastAPI request/response schemas and routes
 ├── frontend/             # Harsh: customer app and store-ops dashboard
 ├── services/             # Ishan: order, store-selection and inventory services

@@ -1,7 +1,7 @@
 # QuickCart — Project Implementation Status
 
 **Project:** QuickCart — Real-Time Quick-Commerce Operations & Demand Forecasting Platform  
-**Repository:** `Er-Ishan-Srivastav/QuickCart-Team5`  
+**Repository:** `Er-Ishan-Srivastav/QuickCart-`  
 **Working branch:** `develop`  
 **Status date:** 13 December 2026  
 **Environment reviewed:** Local Docker Compose stack on Windows / Git Bash (UCRT64)
