@@ -60,7 +60,7 @@ EVENT_SCHEMA = StructType(
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--brokers", default="localhost:9094")
+    parser.add_argument("--brokers", default="localhost:9092")
     parser.add_argument("--topics", default="order_event,inventory_event,rider_location")
     parser.add_argument("--output-dir", default="streaming/output")
     parser.add_argument("--starting-offsets", default="earliest")
