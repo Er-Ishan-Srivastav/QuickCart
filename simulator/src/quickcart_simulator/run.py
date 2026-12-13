@@ -13,7 +13,7 @@ def main() -> None:
         description="Publish synthetic QuickCart order, inventory and rider events to Kafka."
     )
     parser.add_argument("--data-dir", default="data/raw/dark_store_custom_dataset")
-    parser.add_argument("--brokers", default="localhost:9094")
+    parser.add_argument("--brokers", default="localhost:9092")
     parser.add_argument("--events-per-second", type=float, default=5.0)
     parser.add_argument("--duration-seconds", type=int, default=60)
     parser.add_argument("--seed", type=int, default=42)
