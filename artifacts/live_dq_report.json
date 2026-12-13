@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-13T01:14:31.173886+00:00",
+  "total_checks": 13,
+  "passed_checks": 13,
+  "failed_checks": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "bronze_events_non_empty",
+      "passed": true,
+      "observed": 1552635,
+      "expected": "> 0"
+    },
+    {
+      "check": "silver_store_sku_daily_populated",
+      "passed": true,
+      "observed": 1440000,
+      "expected": ">= 1,000,000"
+    },
+    {
+      "check": "silver_hourly_sales_populated",
+      "passed": true,
+      "observed": 34560000,
+      "expected": ">= 30,000,000"
+    },
+    {
+      "check": "gold_units_by_store_hour_populated",
+      "passed": true,
+      "observed": 28800,
+      "expected": "> 0"
+    },
+    {
+      "check": "gold_orders_revenue_populated",
+      "passed": true,
+      "observed": 27370,
+      "expected": "> 0"
+    },
+    {
+      "check": "gold_stockout_by_store_day_populated",
+      "passed": true,
+      "observed": 1200,
+      "expected": "> 0"
+    },
+    {
+      "check": "gold_store_sku_demand_profile_complete",
+      "passed": true,
+      "observed": 24000,
+      "expected": "== 24,000"
+    },
+    {
+      "check": "forecast_jsonl_24k_records",
+      "passed": true,
+      "observed": 24000,
+      "expected": "== 24,000"
+    },
+    {
+      "check": "forecast_redis_ranked_matches_jsonl",
+      "passed": true,
+      "observed": 47,
+      "expected": "== 47"
+    },
+    {
+      "check": "stores_bootstrapped",
+      "passed": true,
+      "observed": 20,
+      "expected": "== 20"
+    },
+    {
+      "check": "inventory_pairs_active",
+      "passed": true,
+      "observed": 24000,
+      "expected": "== 24,000"
+    },
+    {
+      "check": "inventory_invariant_reserved_le_on_hand",
+      "passed": true,
+      "observed": 0,
+      "expected": "== 0 violations"
+    },
+    {
+      "check": "dead_letter_queue_empty",
+      "passed": true,
+      "observed": 0,
+      "expected": "== 0"
+    }
+  ]
+}
