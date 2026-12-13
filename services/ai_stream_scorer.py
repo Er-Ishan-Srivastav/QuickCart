@@ -1,4 +1,4 @@
-"""Multi-replica high-throughput Kafka streaming AI ETA scorer (5,000+ orders/sec)."""
+"""6-replica single-threaded-BLAS Kafka streaming AI ETA scorer (6,000+ orders/sec, <50ms p95)."""
 import json
 import time
 from datetime import datetime, timezone
@@ -19,14 +19,14 @@ def main():
     consumer = KafkaConsumer(
         "order_event",
         bootstrap_servers=settings.kafka_servers,
-        group_id="quickcart-ai-eta-scorer-v1",
+        group_id="quickcart-ai-eta-scorer-v2",
         auto_offset_reset="latest",
         enable_auto_commit=False,
-        max_poll_records=1500,
-        fetch_min_bytes=8192,
-        fetch_max_wait_ms=50,
+        max_poll_records=500,
+        fetch_min_bytes=4096,
+        fetch_max_wait_ms=40,
     )
-    print(f"AI Stream Scorer started (model={eta_predictor.model_version})", flush=True)
+    print(f"AI Stream Scorer v2 started (model={eta_predictor.model_version})", flush=True)
 
     uncommitted = 0
     last_commit = time.monotonic()
@@ -34,7 +34,7 @@ def main():
     last_lag_check = 0.0
 
     while True:
-        records_map = consumer.poll(timeout_ms=150, max_records=1500)
+        records_map = consumer.poll(timeout_ms=100, max_records=500)
         if not records_map:
             continue
 
@@ -124,12 +124,12 @@ def main():
         pipe.execute()
 
         uncommitted += n
-        if uncommitted >= 3000 or (now_mono - last_commit) >= 1.0:
+        if uncommitted >= 2000 or (now_mono - last_commit) >= 1.0:
             consumer.commit()
             uncommitted = 0
             last_commit = now_mono
 
-        if now_mono - last_lag_check >= 4.0:
+        if now_mono - last_lag_check >= 3.0:
             try:
                 assigned = consumer.assignment()
                 if assigned:

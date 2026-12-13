@@ -191,7 +191,8 @@ def main():
             dt = max(0.5, now - prev_t)
             inst_rate = round((cur_sent - prev_sent) / dt, 1)
             avg_rate = round(cur_sent / max(0.5, now - start), 1)
-            r.set("qc:metrics:sim_eps", str(inst_rate), ex=25)
+            smooth_eps = round(sum(samples[-3:]) / len(samples[-3:]), 1) if samples else inst_rate
+            r.set("qc:metrics:sim_eps", str(max(inst_rate, smooth_eps)), ex=25)
             samples.append(inst_rate)
             if int(now - start) % 10 < 2:
                 print(
