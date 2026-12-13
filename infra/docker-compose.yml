@@ -86,6 +86,8 @@ services:
       DATASET_DIR: /app/data/raw/quickcart_freshretailnet_reference_dataset
       DATA_LAKE_DIR: /app/data/lake
       MODEL_DIR: /app/artifacts/models
+      SAARTHI_BEACON_URL: ${SAARTHI_BEACON_URL:-}
+      SAARTHI_API_KEY: ${SAARTHI_API_KEY:-}
       SAARTHI_BEACON_KEY: "${SAARTHI_BEACON_KEY:-}"
     volumes:
       - ../data:/app/data
