@@ -14,9 +14,9 @@ from services.config import settings
 
 logger = logging.getLogger("saarthi_beacon")
 
-SAARTHI_URL = "https://cdefohsbowuuafbohiyc.supabase.co/functions/v1/coding-grader"
+SAARTHI_URL = os.getenv("SAARTHI_BEACON_URL", "").strip()
 SAARTHI_HEADERS = {
-    "apikey": "sb_publishable_RxOKU9t5jG9o3rRtkCRcAw_cbHu76vP",
+    "apikey": os.getenv("SAARTHI_API_KEY", "").strip(),
     "Content-Type": "application/json",
 }
 HACK_ID = 1
@@ -235,9 +235,9 @@ def start_beacon_loop(
             beacon_state.last_payload = metrics
             beacon_key = (os.getenv("SAARTHI_BEACON_KEY") or settings.saarthi_beacon_key or "").strip()
 
-            if not beacon_key or beacon_key in {"YOUR_BEACON_KEY", "PASTE_YOUR_REAL_KEY_HERE"}:
-                beacon_state.last_status = "missing_key"
-                beacon_state.last_error = "Set SAARTHI_BEACON_KEY in .env"
+            if not SAARTHI_URL or not beacon_key or beacon_key in {"YOUR_BEACON_KEY", "PASTE_YOUR_REAL_KEY_HERE"}:
+                beacon_state.last_status = "standby"
+                beacon_state.last_error = None
             else:
                 try:
                     resp = requests.post(
