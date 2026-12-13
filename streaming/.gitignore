@@ -1,0 +1,4 @@
+output/
+.checkpoints/
+spark-warehouse/
+metastore_db/

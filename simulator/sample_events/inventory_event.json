@@ -1,0 +1,15 @@
+{
+  "event_id": "sample-inventory-event-0001",
+  "event_type": "inventory_event",
+  "schema_version": 1,
+  "event_time": "2026-12-13T10:00:00.000Z",
+  "producer": "quickcart-simulator",
+  "entity_id": "DS017:SKU0001",
+  "payload": {
+    "store_id": "DS017",
+    "sku_id": "SKU0001",
+    "quantity_delta": -2,
+    "reason": "sale",
+    "order_id": "QCO-SAMPLE0001"
+  }
+}
