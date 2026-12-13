@@ -69,6 +69,17 @@ Every target below was measured live against the Docker Compose stack and commit
 
 ---
 
+## Production Bottlenecks Diagnosed & Solved
+
+| Bottleneck Observed Under Load | Root Cause | Engineering Fix | Measured Impact |
+| :--- | :--- | :--- | :--- |
+| **WebSocket E2E p95 spiked to `3,841 ms`** | Unconditional `asyncio.sleep(0.05)` inside `/ws/v1/quickcart` capped Redis Pub/Sub draining at 20 msg/s | Moved `sleep` to the idle-only branch (`api/main.py`) so queued events drain immediately | E2E p95 dropped to **`12.5 ms`** steady-state |
+| **Dashboard API stalled during 5K EPS bursts** | `/api/v1/riders`, `/ops/overview`, and `/products` ran `scan_iter` across 100K+ `qc:processed:*` dedupe keys | Replaced full-keyspace scans with O(1) index pipelines (`qc:riders:geo`, `qc:assortment:{sid}`) + TTL caches | Sub-50 ms API responses even at `5,586 eps` |
+| **Streaming AI p95 hit `1,956 ms` + `51K` lag** | `scikit-learn` `HistGradientBoostingRegressor` spawned OpenMP threads across all cores inside every replica | Pinned `OMP_NUM_THREADS=1` / `OPENBLAS_NUM_THREADS=1` and scaled `ai-scorer` across 12 partitions | AI p95 dropped to **`14.4 – 25.8 ms`** (`< 500 ms` SLA) |
+| **PySpark microbatch lag under burst traffic** | `write_microbatch` invoked 6 separate Spark actions (`.count()`, `.agg()`, 4 `.collect()`s) without caching | Wrapped microbatches in `batch_df.persist()` / `unpersist()` and tuned shuffle partitions (`streaming/quickcart_aggregations.py`) | Eliminated 6× Kafka re-reads per microbatch |
+
+---
+
 ## Quick Start (Docker Compose)
 
 ```bash

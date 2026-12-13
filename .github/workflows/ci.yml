@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend-tests:
-    name: Backend Unit Tests (pytest)
+    name: Backend Tests & Proof Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,9 +16,14 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m py_compile api/main.py services/*.py ml/*.py scripts/*.py
-      - run: pytest -v tests/
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Bytecode syntax check
+        run: python -m py_compile api/main.py services/*.py ml/*.py scripts/*.py
+      - name: Run pytest suite
+        run: python -m pytest -v tests/
+      - name: Validate proof artifacts
+        run: python -c "import json, pathlib; [json.loads(pathlib.Path(f).read_text()) for f in ('artifacts/scale_benchmark_proof.json', 'artifacts/failover_proof.json', 'artifacts/live_dq_report.json')]; print('Proof artifacts OK')"
 
   frontend-build:
     name: Frontend Production Build (Vite)
@@ -33,5 +38,7 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run build
+      - name: Install packages
+        run: npm ci
+      - name: Build production bundle
+        run: npm run build
