@@ -12,24 +12,27 @@ from services.inventory import InventoryService
 from services.order_service import OrderService
 from services.redis_client import get_redis
 from services.saarthi_beacon import beacon_state, start_beacon_loop
+from services.workflow_simulator import WorkflowChoreographer
 
 r = None
 orders = None
+choreographer = None
 active_ws_clients: set[WebSocket] = set()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global r, orders
+    global r, orders, choreographer
     r = get_redis()
     r.ping()
     orders = OrderService(r)
+    choreographer = WorkflowChoreographer(r)
     start_beacon_loop(r, ws_client_count_fn=lambda: len(active_ws_clients))
     yield
     r.close()
 
 
-app = FastAPI(title="QuickCart Operations API", version="2.0.0", lifespan=lifespan)
+app = FastAPI(title="QuickCart Operations API", version="3.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -64,6 +67,18 @@ class InventoryAdjustRequest(BaseModel):
     reason: str = Field(default="manual_restock", min_length=2, max_length=64)
 
 
+class ClimateUpdateRequest(BaseModel):
+    mode: str = Field(default="clear")
+    rainfall_mm: float | None = Field(default=None, ge=0, le=200)
+    wind_kmph: float | None = Field(default=None, ge=0, le=180)
+    auto_reject_extreme: bool | None = None
+    advisory: str | None = None
+
+
+class ScenarioRunRequest(BaseModel):
+    scenario: str = Field(default="full_sequence")
+
+
 @app.get("/health")
 def health():
     try:
@@ -73,10 +88,55 @@ def health():
             "redis": "connected",
             "bootstrap_complete": bool(r.get("qc:bootstrap:complete")),
             "saarthi_beacon": beacon_state.last_status,
+            "climate": choreographer.get_climate() if choreographer else {"mode": "clear"},
             "server_time": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         raise HTTPException(503, str(e))
+
+
+@app.get("/api/v1/ops/climate")
+def get_climate():
+    return choreographer.get_climate()
+
+
+@app.post("/api/v1/ops/climate")
+def update_climate(body: ClimateUpdateRequest):
+    return choreographer.set_climate(
+        mode=body.mode,
+        rainfall_mm=body.rainfall_mm,
+        wind_kmph=body.wind_kmph,
+        auto_reject_extreme=body.auto_reject_extreme,
+        advisory=body.advisory,
+    )
+
+
+@app.get("/api/v1/ops/rejections")
+def list_rejections(limit: int = 40):
+    safe_limit = max(1, min(limit, 100))
+    raw_items = r.lrange("qc:ops:rejections", 0, safe_limit - 1)
+    out = []
+    for raw in raw_items:
+        try:
+            out.append(json.loads(raw))
+        except Exception:
+            continue
+    return out
+
+
+@app.get("/api/v1/ops/scenarios/state")
+def get_scenario_state():
+    return choreographer.snapshot()
+
+
+@app.post("/api/v1/ops/scenarios/run", status_code=202)
+def run_scenario(body: ScenarioRunRequest):
+    try:
+        return choreographer.start(body.scenario)
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
 
 
 @app.get("/api/v1/stores")
@@ -225,6 +285,7 @@ def ops_overview():
             o = json.loads(raw)
             if o.get("status") not in {"delivered", "cancelled"}:
                 active.append(o)
+    active.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     low = []
     inventory_keys = list(r.scan_iter(match="qc:inventory:*", count=1000))
     health = {
@@ -369,7 +430,9 @@ def ops_streaming():
 @app.get("/api/v1/ops/metrics")
 def ops_metrics():
     fields = [
-        "orders_accepted", "kafka_published", "operational_processed", "consumer_messages_handled",
+        "orders_accepted", "orders_delivered", "orders_cancelled",
+        "orders_rejected_inventory", "orders_rejected_climate", "orders_rejected_total",
+        "kafka_published", "operational_processed", "consumer_messages_handled",
         "duplicate_events", "dead_letter", "spark_processed", "sla_breaches",
     ]
     result = {key: int(r.get(f"qc:metrics:{key}") or 0) for key in fields}

@@ -1,16 +1,38 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, AlertTriangle, Box, CheckCircle2, Cpu, Layers, LayoutDashboard,
-  MapPin, PackagePlus, Radio, RefreshCw, ShoppingBag, ShoppingCart,
-  Sliders, Truck, X, Zap,
+  Activity,
+  AlertTriangle,
+  Box,
+  CheckCircle2,
+  CloudLightning,
+  CloudRain,
+  Cpu,
+  Layers,
+  LayoutDashboard,
+  MapPin,
+  PackagePlus,
+  Play,
+  Radio,
+  RefreshCw,
+  ShoppingBag,
+  ShoppingCart,
+  Sliders,
+  Sun,
+  Truck,
+  Workflow,
+  X,
+  Zap,
 } from 'lucide-react';
-import { FleetMap, LiveAreaChart } from './components/SparkCharts.jsx';
+import { PipelineFlowCanvas } from './components/PipelineFlowCanvas.jsx';
 import { RestockInspectorDrawer, StockAdjustModal } from './components/RestockDrawer.jsx';
+import { ScenarioStudio } from './components/ScenarioStudio.jsx';
+import { FleetMap, LiveAreaChart, OutcomeDonutChart } from './components/SparkCharts.jsx';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const money = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n || 0));
 
+const STAGES = ['accepted', 'picking', 'packed', 'rider_assigned', 'picked_up', 'delivered'];
 const NEXT_STATUS = {
   accepted: 'picking',
   picking: 'packed',
@@ -29,11 +51,45 @@ const DELIVERY_PRESETS = [
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Executive Ops', icon: LayoutDashboard },
-  { id: 'orders', label: 'Orders & Fleet', icon: Truck },
+  { id: 'studio', label: 'Workflow & Chaos Studio', icon: Workflow },
+  { id: 'orders', label: 'Orders & Fleet Radar', icon: Truck },
   { id: 'inventory', label: 'Inventory & Restock', icon: Box },
   { id: 'telemetry', label: 'Streaming, ML & Saarthi', icon: Cpu },
   { id: 'storefront', label: 'Customer Storefront', icon: ShoppingBag },
 ];
+
+function AnimatedNumber({ value, decimals = 0, suffix = '' }) {
+  const num = Number(value || 0);
+  const [display, setDisplay] = useState(num);
+  const prevRef = useRef(num);
+
+  useEffect(() => {
+    const start = prevRef.current;
+    const diff = num - start;
+    if (Math.abs(diff) < 0.001) {
+      setDisplay(num);
+      return;
+    }
+    const duration = 420;
+    const t0 = performance.now();
+    let raf;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(start + diff * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else prevRef.current = num;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [num]);
+
+  const formatted =
+    decimals > 0
+      ? display.toFixed(decimals)
+      : Math.round(display).toLocaleString('en-IN');
+  return <>{formatted}{suffix}</>;
+}
 
 function slaLabel(promisedBy, now) {
   const deadline = new Date(promisedBy || '').getTime();
@@ -65,6 +121,9 @@ export default function App() {
   const [streaming, setStreaming] = useState({ stores: [] });
   const [forecastHealth, setForecastHealth] = useState({});
   const [telemetry, setTelemetry] = useState({ beacon: {}, kafka_topics: {} });
+  const [climate, setClimate] = useState({ mode: 'clear', rainfall_mm: 0, wind_kmph: 8, advisory: 'Clear MMR skies' });
+  const [rejections, setRejections] = useState([]);
+  const [scenarioState, setScenarioState] = useState({ running: false, steps: [] });
   const [events, setEvents] = useState([]);
   const [history, setHistory] = useState([]);
 
@@ -88,6 +147,7 @@ export default function App() {
   const [lat, setLat] = useState('19.0760');
   const [lon, setLon] = useState('72.8777');
   const [placingOrder, setPlacingOrder] = useState(false);
+  const [lastCustomerOrder, setLastCustomerOrder] = useState(null);
 
   const showToast = useCallback((text, isError = false) => {
     setToast({ text, isError, id: Date.now() });
@@ -102,7 +162,7 @@ export default function App() {
 
   const reload = useCallback(async () => {
     try {
-      const [s, o, m, rr, rs, st, fh, tel] = await Promise.all([
+      const [s, o, m, rr, rs, st, fh, tel, cl, rej, sc] = await Promise.all([
         fetch(`${API}/api/v1/stores`).then((x) => x.json()),
         fetch(`${API}/api/v1/ops/overview`).then((x) => x.json()),
         fetch(`${API}/api/v1/ops/metrics`).then((x) => x.json()),
@@ -111,6 +171,9 @@ export default function App() {
         fetch(`${API}/api/v1/ops/streaming`).then((x) => x.json()),
         fetch(`${API}/api/v1/ops/forecast-health`).then((x) => x.json()),
         fetch(`${API}/api/v1/ops/telemetry`).then((x) => x.json()),
+        fetch(`${API}/api/v1/ops/climate`).then((x) => x.json()),
+        fetch(`${API}/api/v1/ops/rejections?limit=40`).then((x) => x.json()),
+        fetch(`${API}/api/v1/ops/scenarios/state`).then((x) => x.json()),
       ]);
       setStores(Array.isArray(s) ? s : []);
       setOverview(o || {});
@@ -121,6 +184,9 @@ export default function App() {
       setStreaming(st || { stores: [] });
       setForecastHealth(fh || {});
       setTelemetry(tel || { beacon: {}, kafka_topics: {} });
+      if (cl?.mode) setClimate(cl);
+      setRejections(Array.isArray(rej) ? rej : []);
+      if (sc) setScenarioState(sc);
       setLastSyncedAt(Date.now());
 
       const bm = tel?.beacon?.metrics || {};
@@ -141,7 +207,7 @@ export default function App() {
   useEffect(() => {
     reload();
     loadProducts();
-    const poll = setInterval(reload, 5000);
+    const poll = setInterval(reload, 4000);
     const prodPoll = setInterval(loadProducts, 30000);
     const tick = setInterval(() => setClock(Date.now()), 1000);
 
@@ -158,7 +224,17 @@ export default function App() {
         ws.onmessage = (e) => {
           try {
             const evt = JSON.parse(e.data);
-            setEvents((old) => [{ ...evt, _rx: Date.now() }, ...old].slice(0, 30));
+            setEvents((old) => [{ ...evt, _rx: Date.now() }, ...old].slice(0, 35));
+            if (evt.type === 'scenario.updated' && evt.data) {
+              setScenarioState(evt.data);
+              if (evt.data.climate) setClimate(evt.data.climate);
+            }
+            if (evt.type === 'weather.updated' && evt.data) {
+              setClimate(evt.data);
+            }
+            if (evt.type === 'order.rejected' && evt.data) {
+              setRejections((old) => [evt.data, ...old].slice(0, 40));
+            }
             if (evt.type === 'order.created' || evt.type === 'order.updated') {
               const order = evt.data;
               if (order?.order_id) {
@@ -168,6 +244,7 @@ export default function App() {
                     ? next.filter((x) => x.order_id !== order.order_id)
                     : next.slice(0, 120);
                 });
+                setLastCustomerOrder((curr) => (curr?.order_id === order.order_id ? order : curr));
               }
             }
           } catch {}
@@ -259,6 +336,40 @@ export default function App() {
     });
   };
 
+  const runScenario = async (scenario) => {
+    try {
+      const res = await fetch(`${API}/api/v1/ops/scenarios/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.detail || 'Could not start workflow');
+      setScenarioState(body);
+      setTab('studio');
+      showToast(`Started workflow choreography: ${scenario.replace(/_/g, ' ')}`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  };
+
+  const setClimateMode = async (mode) => {
+    try {
+      const res = await fetch(`${API}/api/v1/ops/climate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.detail || 'Climate update failed');
+      setClimate(body);
+      showToast(`Mumbai climate switched to ${mode.replace('_', ' ').toUpperCase()} (${body.rainfall_mm} mm/hr)`);
+      reload();
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  };
+
   const transitionOrder = async (order, nextStatus) => {
     if (!nextStatus) return;
     setBusyOrderId(order.order_id);
@@ -295,6 +406,7 @@ export default function App() {
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.detail || 'Order placement failed');
+      setLastCustomerOrder(body);
       showToast(`Order ${body.order_id} accepted · Store ${body.selected_store_id} · ETA ${body.predicted_delivery_minutes} min`);
       setCart({});
       reload();
@@ -322,31 +434,34 @@ export default function App() {
 
   const beaconOk = beacon.status === 'connected';
   const syncedAgo = lastSyncedAt ? Math.max(0, Math.floor((clock - lastSyncedAt) / 1000)) : null;
+  const isStorm = climate?.mode === 'severe_storm';
+  const isRain = climate?.mode === 'monsoon_rain';
 
   return (
     <div className="saas-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark"><Zap size={19} /></div>
+          <div className="brand-mark"><Zap size={20} /></div>
           <div>
             <div className="brand-title">QuickCart Cloud</div>
-            <div className="brand-sub">Team 5 · Ops OS v2.0</div>
+            <div className="brand-sub">Team 5 · Autonomous Ops OS</div>
           </div>
         </div>
 
         <div className="env-card">
           <div className="env-card-top">
-            <span>MMR Dark-Store Fleet</span>
+            <span>MMR Dark-Store Mesh</span>
             <span className="tag ok">{stores.length || 20} LIVE</span>
           </div>
-          <div className="env-card-sub">3-Broker Kafka KRaft · PySpark 3.5 · Redis 7.4</div>
+          <div className="env-card-sub">Kafka KRaft · PySpark 3.5 · Redis Lua</div>
         </div>
 
-        <div className="nav-section-label">Workspaces</div>
+        <div className="nav-section-label">Control Plane</div>
         <nav className="nav-list">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             let badge = null;
+            if (item.id === 'studio' && scenarioState?.running) badge = 'LIVE';
             if (item.id === 'orders') badge = overview.active_orders ?? orders.length;
             if (item.id === 'inventory') badge = overview.low_stock_count ?? 0;
             if (item.id === 'storefront' && cartItems.length) badge = cartItems.length;
@@ -366,11 +481,23 @@ export default function App() {
           })}
         </nav>
 
+        <div style={{ marginTop: 18 }}>
+          <button
+            className="icon-btn emerald"
+            style={{ width: '100%', justifyContent: 'center', padding: '10px 12px' }}
+            disabled={scenarioState?.running}
+            onClick={() => runScenario('full_sequence')}
+          >
+            {scenarioState?.running ? <RefreshCw size={14} className="spin" /> : <Play size={14} />}
+            {scenarioState?.running ? 'Running Sequence…' : 'Run 5-Workflow Demo'}
+          </button>
+        </div>
+
         <div className="sidebar-footer">
           <div className="mini-stat"><span>Saarthi Beacon</span><b>{beaconOk ? `OK (#${beacon.push_count || 0})` : (beacon.status || 'init')}</b></div>
-          <div className="mini-stat"><span>Kafka Total Msgs</span><b>{Number(bm.produced_total || 0).toLocaleString('en-IN')}</b></div>
+          <div className="mini-stat"><span>Kafka Messages</span><b>{Number(bm.produced_total || 0).toLocaleString('en-IN')}</b></div>
+          <div className="mini-stat"><span>Rejections Caught</span><b>{metrics.orders_rejected_total ?? 0}</b></div>
           <div className="mini-stat"><span>Gold Lake Rows</span><b>{Number(bm.gold_rows || 0).toLocaleString('en-IN')}</b></div>
-          <div className="mini-stat"><span>DLQ Count</span><b>{telemetry.dlq_count ?? 0}</b></div>
         </div>
       </aside>
 
@@ -387,6 +514,15 @@ export default function App() {
 
           <div className="topbar-right">
             <button
+              className={`pill clickable ${isStorm ? 'storm' : isRain ? 'info' : 'ok'}`}
+              onClick={() => setTab('studio')}
+              title="Open Mumbai Climate & Workflow Studio"
+            >
+              {isStorm ? <CloudLightning size={13} /> : isRain ? <CloudRain size={13} /> : <Sun size={13} />}
+              {(climate?.mode || 'clear').replace('_', ' ').toUpperCase()} ({climate?.rainfall_mm ?? 0}mm)
+            </button>
+
+            <button
               className={`pill clickable ${beaconOk ? 'ok' : 'err'}`}
               onClick={() => setTab('telemetry')}
               title={beacon.error || 'Saarthi live telemetry beacon'}
@@ -397,19 +533,32 @@ export default function App() {
 
             <span className={`pill ${wsConnected ? 'ok' : 'warn'}`}>
               <i className={`dot ${wsConnected ? 'pulse' : ''}`} />
-              {wsConnected ? 'WS STREAM LIVE' : 'WS RECONNECTING'}
+              {wsConnected ? 'WS STREAM LIVE' : 'RECONNECTING'}
             </span>
 
             <button className="icon-btn" onClick={() => setAdjustModal({})}>
-              <PackagePlus size={14} /> Adjust Stock
-            </button>
-            <button className="icon-btn" onClick={reload}>
-              <RefreshCw size={14} /> Refresh
+              <PackagePlus size={14} /> Stock Event
             </button>
           </div>
         </header>
 
         <main className="content">
+          {/* Active Climate Banner */}
+          {(isStorm || isRain) && (
+            <div className={`climate-banner ${isRain ? 'rain' : ''}`}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                {isStorm ? <CloudLightning size={20} color="#fb7185" /> : <CloudRain size={20} color="#38bdf8" />}
+                <div>
+                  <b style={{ fontSize: 13.5 }}>
+                    {isStorm ? 'DISRUPTIVE CLIMATE SAFETY HALT ACTIVE' : 'HEAVY MONSOON ETA SURGE ACTIVE'}
+                  </b>
+                  <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>{climate.advisory}</div>
+                </div>
+              </div>
+              <button className="icon-btn" onClick={() => setClimateMode('clear')}>Restore Clear Skies</button>
+            </div>
+          )}
+
           {toast && (
             <div className={`toast ${toast.isError ? 'error' : ''}`}>
               <span>{toast.text}</span>
@@ -417,77 +566,59 @@ export default function App() {
             </div>
           )}
 
+          {/* TAB 1: EXECUTIVE OPS */}
           {tab === 'overview' && (
-            <>
+            <div className="view-enter">
               <div className="kpi-grid">
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#6366f1' }}>
                   <div className="kpi-top"><span>Active Orders</span><ShoppingCart size={14} /></div>
-                  <div className="kpi-val">{overview.active_orders ?? 0}</div>
-                  <div className="kpi-sub">{metrics.orders_accepted ?? 0} total accepted</div>
+                  <div className="kpi-val"><AnimatedNumber value={overview.active_orders} /></div>
+                  <div className="kpi-sub">{metrics.orders_accepted ?? 0} accepted · {metrics.orders_delivered ?? 0} delivered</div>
                 </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#06b6d4' }}>
                   <div className="kpi-top"><span>Live Throughput</span><Activity size={14} /></div>
-                  <div className="kpi-val">{bm.kafka_eps ?? metrics.events_per_second_10s_avg ?? 0}<span style={{ fontSize: 13, fontWeight: 600 }}> /s</span></div>
+                  <div className="kpi-val"><AnimatedNumber value={bm.kafka_eps || metrics.events_per_second_10s_avg} decimals={1} suffix=" /s" /></div>
                   <div className="kpi-sub">10s avg: {metrics.events_per_second_10s_avg ?? 0} eps</div>
                 </div>
-                <div className="kpi-card">
-                  <div className="kpi-top"><span>Consumer Lag</span><Layers size={14} /></div>
-                  <div className="kpi-val">{bm.lag ?? metrics.consumer_lag ?? 0}</div>
-                  <div className="kpi-sub">{bm.partitions || 12} Kafka partitions</div>
-                </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#10b981' }}>
                   <div className="kpi-top"><span>Event → UI p95</span><Zap size={14} /></div>
-                  <div className="kpi-val">{metrics.event_to_websocket_p95_ms ?? 0}<span style={{ fontSize: 13, fontWeight: 600 }}> ms</span></div>
-                  <div className="kpi-sub">Target: &lt; 3,000 ms</div>
+                  <div className="kpi-val"><AnimatedNumber value={metrics.event_to_websocket_p95_ms} decimals={1} suffix=" ms" /></div>
+                  <div className="kpi-sub">SLA Target: &lt; 3,000 ms</div>
                 </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#818cf8' }}>
                   <div className="kpi-top"><span>AI ETA p95</span><Cpu size={14} /></div>
-                  <div className="kpi-val">{metrics.ai_scoring_p95_ms ?? 0}<span style={{ fontSize: 13, fontWeight: 600 }}> ms</span></div>
-                  <div className="kpi-sub">Synthetic HGB model</div>
+                  <div className="kpi-val"><AnimatedNumber value={metrics.ai_scoring_p95_ms} decimals={2} suffix=" ms" /></div>
+                  <div className="kpi-sub">Consumer lag: {bm.lag ?? metrics.consumer_lag ?? 0}</div>
                 </div>
-                <div className="kpi-card">
-                  <div className="kpi-top"><span>Low-Stock SKUs</span><AlertTriangle size={14} /></div>
-                  <div className="kpi-val">{overview.low_stock_count ?? 0}</div>
-                  <div className="kpi-sub">{riders.length} riders online</div>
+                <div className="kpi-card" style={{ '--accent': '#f43f5e' }}>
+                  <div className="kpi-top"><span>Guardrail Rejects</span><AlertTriangle size={14} /></div>
+                  <div className="kpi-val"><AnimatedNumber value={metrics.orders_rejected_total} /></div>
+                  <div className="kpi-sub">{metrics.orders_rejected_inventory ?? 0} stock · {metrics.orders_rejected_climate ?? 0} climate</div>
+                </div>
+                <div className="kpi-card" style={{ '--accent': '#f59e0b' }}>
+                  <div className="kpi-top"><span>Low-Stock SKUs</span><Layers size={14} /></div>
+                  <div className="kpi-val"><AnimatedNumber value={overview.low_stock_count} /></div>
+                  <div className="kpi-sub">{riders.length} live riders tracked</div>
                 </div>
               </div>
 
-              <div className="topo-strip">
-                <div className="topo-node">
-                  <div className="topo-node-top"><span>1. API & Redis Hot</span><span className="tag ok">ONLINE</span></div>
-                  <div className="topo-metric">{bm.hot_writes_ps ?? 0} cmd/s</div>
-                  <div className="topo-sub">Outbox pending: {telemetry.outbox_pending ?? 0}</div>
-                </div>
-                <div className="topo-node">
-                  <div className="topo-node-top"><span>2. Kafka 3-Broker</span><span className="tag ok">KRaft</span></div>
-                  <div className="topo-metric">{Number(bm.produced_total || 0).toLocaleString('en-IN')} msgs</div>
-                  <div className="topo-sub">5 topics · RF=3 · ISR≥2</div>
-                </div>
-                <div className="topo-node">
-                  <div className="topo-node-top"><span>3. PySpark 5m Agg</span><span className={`tag ${aggregation.status === 'running' ? 'ok' : 'warn'}`}>{(aggregation.status || 'WAIT').toUpperCase()}</span></div>
-                  <div className="topo-metric">{streaming.aggregation_batches ?? 0} batches</div>
-                  <div className="topo-sub">{metrics.spark_processed ?? 0} rows processed</div>
-                </div>
-                <div className="topo-node">
-                  <div className="topo-node-top"><span>4. Demand Forecast</span><span className={`tag ${forecast.live_coverage_ready ? 'ok' : 'warn'}`}>{forecast.live_coverage_ready ? 'LIVE' : 'FALLBACK'}</span></div>
-                  <div className="topo-metric">{Number(forecast.forecast_rows || 0).toLocaleString('en-IN')} SKUs</div>
-                  <div className="topo-sub">{Number(forecast.coverage_minutes || 0).toFixed(1)} / 240 min</div>
-                </div>
-                <div className="topo-node">
-                  <div className="topo-node-top"><span>5. Saarthi Beacon</span><span className={`tag ${beaconOk ? 'ok' : 'err'}`}>{beaconOk ? 'SYNCED' : 'CHECK'}</span></div>
-                  <div className="topo-metric">#{beacon.push_count || 0} pushes</div>
-                  <div className="topo-sub">Team 5 · 10s cadence</div>
-                </div>
-              </div>
+              <PipelineFlowCanvas
+                telemetry={telemetry}
+                metrics={metrics}
+                forecast={forecast}
+                aggregation={aggregation}
+                climate={climate}
+                onNavigate={setTab}
+              />
 
               <div className="grid-2">
                 <div className="card">
                   <div className="card-head">
                     <div>
-                      <div className="card-eyebrow">REAL-TIME STREAM TELEMETRY</div>
-                      <h2 className="card-title">Pipeline Throughput (Events / sec)</h2>
+                      <div className="card-eyebrow">INTERACTIVE STREAM TELEMETRY</div>
+                      <h2 className="card-title">Live Pipeline Throughput (Hover to Inspect)</h2>
                     </div>
-                    <span className="tag info">5s rolling</span>
+                    <span className="tag info">Kafka + Redis</span>
                   </div>
                   <LiveAreaChart data={history} valueKey="eps" color="#6366f1" unit=" eps" />
                 </div>
@@ -496,28 +627,43 @@ export default function App() {
                   <div className="card-head">
                     <div>
                       <div className="card-eyebrow">END-TO-END LATENCY SLA</div>
-                      <h2 className="card-title">Event → WebSocket Push p95 (ms)</h2>
+                      <h2 className="card-title">Event → Browser WebSocket p95 (ms)</h2>
                     </div>
-                    <span className="tag ok">SLA &lt; 3000ms</span>
+                    <span className="tag ok">SLA &lt; 3,000 ms</span>
                   </div>
                   <LiveAreaChart data={history} valueKey="e2e" color="#10b981" unit=" ms" />
                 </div>
               </div>
 
-              <div className="grid-12">
+              <div className="grid-3">
                 <div className="card">
                   <div className="card-head">
                     <div>
-                      <div className="card-eyebrow">DARK-STORE NETWORK HEALTH</div>
-                      <h2 className="card-title">Stock Coverage by Store (Lowest First)</h2>
+                      <div className="card-eyebrow">WORKFLOW OUTCOME MIX</div>
+                      <h2 className="card-title">Fulfillment vs Guardrail Blocks</h2>
                     </div>
-                    <button className="icon-btn" onClick={() => setTab('inventory')}>Full Inventory →</button>
+                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => setTab('studio')}>
+                      Studio →
+                    </button>
                   </div>
-                  {(overview.inventory_health || []).slice(0, 10).map((x) => (
+                  <OutcomeDonutChart metrics={metrics} />
+                </div>
+
+                <div className="card">
+                  <div className="card-head">
+                    <div>
+                      <div className="card-eyebrow">DARK-STORE COVERAGE</div>
+                      <h2 className="card-title">Lowest Stock Coverage</h2>
+                    </div>
+                    <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => setTab('inventory')}>
+                      All →
+                    </button>
+                  </div>
+                  {(overview.inventory_health || []).slice(0, 6).map((x) => (
                     <div className="bar-row" key={x.store_id}>
                       <div>
                         <b className="mono">{x.store_id}</b>
-                        <div style={{ fontSize: 10.5, color: '#6c7f9e' }}>{x.low_stock_skus} low · {x.out_of_stock_skus} OOS</div>
+                        <div style={{ fontSize: 10.5, color: '#6c80a6' }}>{x.low_stock_skus} low · {x.out_of_stock_skus} OOS</div>
                       </div>
                       <div className="bar-track">
                         <div className="bar-fill" style={{ width: `${Math.max(2, Math.min(100, x.stock_coverage_pct))}%` }} />
@@ -533,37 +679,59 @@ export default function App() {
                       <div className="card-eyebrow">LIVE WEBSOCKET BUS</div>
                       <h2 className="card-title">Real-Time Event Stream</h2>
                     </div>
-                    <span className="tag neutral">{events.length} buffered</span>
+                    <span className="tag neutral">{events.length} live</span>
                   </div>
-                  <div className="feed-list">
-                    {events.length ? events.map((e, i) => (
-                      <div className="feed-item" key={i}>
-                        <div className="feed-top">
-                          <span>{e.type || e.event_type || 'event'}</span>
-                          <span style={{ color: '#6c7f9e', fontWeight: 400 }}>
-                            {e.event_time ? new Date(e.event_time).toLocaleTimeString('en-IN') : ''}
-                          </span>
+                  <div className="feed-list" style={{ maxHeight: 280 }}>
+                    {events.length ? events.map((e, i) => {
+                      const cls =
+                        e.type === 'order.rejected'
+                          ? 'rejected'
+                          : e.type === 'weather.updated'
+                          ? 'weather'
+                          : e.type === 'scenario.updated'
+                          ? 'scenario'
+                          : '';
+                      return (
+                        <div className={`feed-item ${cls}`} key={i}>
+                          <div className="feed-top">
+                            <span>{e.type || e.event_type || 'event'}</span>
+                            <span style={{ color: '#6c80a6', fontWeight: 400 }}>
+                              {e.event_time ? new Date(e.event_time).toLocaleTimeString('en-IN') : ''}
+                            </span>
+                          </div>
+                          <div className="feed-body">{JSON.stringify(e.data || e.payload || {}).slice(0, 120)}</div>
                         </div>
-                        <div className="feed-body">{JSON.stringify(e.data || e.payload || {}).slice(0, 140)}</div>
-                      </div>
-                    )) : (
-                      <div className="empty-state">Listening on <span className="mono">/ws/v1/quickcart</span>.</div>
+                      );
+                    }) : (
+                      <div className="empty-state">Listening on <span className="mono">/ws/v1/quickcart</span>. Click <b>Run 5-Workflow Demo</b> to watch live events stream in.</div>
                     )}
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           )}
 
+          {/* TAB 2: WORKFLOW & CHAOS STUDIO */}
+          {tab === 'studio' && (
+            <ScenarioStudio
+              scenarioState={scenarioState}
+              climate={climate}
+              rejections={rejections}
+              onRunScenario={runScenario}
+              onSetClimate={setClimateMode}
+            />
+          )}
+
+          {/* TAB 3: ORDERS & FLEET RADAR */}
           {tab === 'orders' && (
-            <div className="grid-12">
+            <div className="view-enter grid-12">
               <div className="card">
                 <div className="card-head">
                   <div>
-                    <div className="card-eyebrow">ORDER ORCHESTRATION</div>
+                    <div className="card-eyebrow">REAL-TIME ORDER ORCHESTRATION</div>
                     <h2 className="card-title">Active Fulfillment Queue ({filteredOrders.length})</h2>
                   </div>
-                  <button className="icon-btn primary" onClick={() => setTab('storefront')}>+ New Order</button>
+                  <button className="icon-btn primary" onClick={() => setTab('storefront')}>+ Place Order</button>
                 </div>
 
                 <div className="toolbar">
@@ -574,44 +742,53 @@ export default function App() {
                   </select>
                   <select className="select" value={orderStatusFilter} onChange={(e) => setOrderStatusFilter(e.target.value)}>
                     <option value="all">All Statuses</option>
-                    <option value="accepted">accepted</option>
-                    <option value="picking">picking</option>
-                    <option value="packed">packed</option>
-                    <option value="rider_assigned">rider_assigned</option>
-                    <option value="picked_up">picked_up</option>
+                    {STAGES.slice(0, 5).map((st) => <option key={st} value={st}>{st}</option>)}
                   </select>
                 </div>
 
                 <div className="table-wrap">
                   <table className="saas-table">
                     <thead>
-                      <tr><th>Order ID</th><th>Store / Rider</th><th>Basket</th><th>Status</th><th>ETA / SLA</th><th>Workflow</th></tr>
+                      <tr><th>Order & 6-Stage Progress</th><th>Store / Rider</th><th>Basket</th><th>ETA / SLA</th><th>Workflow Action</th></tr>
                     </thead>
                     <tbody>
                       {filteredOrders.length ? filteredOrders.map((o) => {
                         const next = NEXT_STATUS[o.status];
                         const sla = slaLabel(o.promised_by, clock);
                         const isBusy = busyOrderId === o.order_id;
+                        const stageIdx = Math.max(0, STAGES.indexOf(o.status));
                         return (
                           <tr key={o.order_id}>
-                            <td className="mono"><b>{o.order_id}</b></td>
+                            <td style={{ minWidth: 195 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                                <b className="mono">{o.order_id}</b>
+                                <span className={`tag ${statusTagClass(o.status)}`}>{o.status}</span>
+                              </div>
+                              <div className="order-stepper" title={`Stage ${stageIdx + 1} of 6: ${o.status}`}>
+                                {STAGES.map((st, idx) => (
+                                  <div
+                                    key={st}
+                                    className={`stepper-seg ${idx < stageIdx ? 'done' : idx === stageIdx ? 'curr' : ''}`}
+                                  />
+                                ))}
+                              </div>
+                            </td>
                             <td>
                               <div className="mono">{o.selected_store_id}</div>
-                              <div style={{ fontSize: 11, color: '#6c7f9e' }}>{o.assigned_rider_id || 'Unassigned'}</div>
+                              <div style={{ fontSize: 11, color: '#6c80a6' }}>{o.assigned_rider_id || 'Awaiting rider'}</div>
                             </td>
                             <td>
                               <div>{o.items?.length || 0} SKUs</div>
-                              <div style={{ fontSize: 11, color: '#a5b4cf' }}>{money(o.cart_value)}</div>
+                              <div style={{ fontSize: 11, color: '#a9b9d9' }}>{money(o.cart_value)}</div>
                             </td>
-                            <td><span className={`tag ${statusTagClass(o.status)}`}>{o.status}</span></td>
                             <td>
                               <div className="mono">{o.predicted_delivery_minutes}m</div>
-                              <div style={{ fontSize: 11, color: sla.overdue ? '#fda4af' : '#6ee7b7', fontWeight: 600 }}>{sla.text}</div>
+                              <div style={{ fontSize: 11, color: sla.overdue ? '#fda4af' : '#6ee7b7', fontWeight: 700 }}>{sla.text}</div>
                             </td>
                             <td>
                               <div style={{ display: 'flex', gap: 6 }}>
-                                <button className="icon-btn primary" style={{ padding: '5px 9px', fontSize: 11 }} disabled={!next || isBusy} onClick={() => transitionOrder(o, next)}>
-                                  {next ? `→ ${next.replace('_', ' ')}` : 'Terminal'}
+                                <button className="icon-btn primary" style={{ padding: '5px 10px', fontSize: 11 }} disabled={!next || isBusy} onClick={() => transitionOrder(o, next)}>
+                                  {next ? `→ ${next.replace('_', ' ')}` : 'Done'}
                                 </button>
                                 {CANCELLABLE.has(o.status) && (
                                   <button className="icon-btn" style={{ padding: '5px 8px', fontSize: 11, color: '#fda4af' }} disabled={isBusy} onClick={() => transitionOrder(o, 'cancelled')}>
@@ -623,7 +800,7 @@ export default function App() {
                           </tr>
                         );
                       }) : (
-                        <tr><td colSpan="6" className="empty-state">No active orders match the current filter.</td></tr>
+                        <tr><td colSpan="5" className="empty-state">No active orders. Launch a workflow in Studio or place a basket in Storefront.</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -633,25 +810,30 @@ export default function App() {
               <div className="card">
                 <div className="card-head">
                   <div>
-                    <div className="card-eyebrow">GEOSPATIAL FLEET VISUAL</div>
-                    <h2 className="card-title">Stores & Live Riders</h2>
+                    <div className="card-eyebrow">INTERACTIVE GEOSPATIAL RADAR</div>
+                    <h2 className="card-title">Dark Stores & Live Riders</h2>
                   </div>
                   <span className="tag info">{riders.length} tracked</span>
                 </div>
-                <FleetMap stores={stores} riders={riders} />
+                <FleetMap
+                  stores={stores}
+                  riders={riders}
+                  inventoryHealth={overview.inventory_health || []}
+                  climate={climate}
+                />
 
                 <div style={{ marginTop: 16 }}>
-                  <div className="card-eyebrow" style={{ marginBottom: 8 }}>RECENT RIDER TELEMETRY</div>
-                  <div className="table-wrap" style={{ maxHeight: 240, overflowY: 'auto' }}>
+                  <div className="card-eyebrow" style={{ marginBottom: 8 }}>LIVE RIDER FLEET</div>
+                  <div className="table-wrap" style={{ maxHeight: 230, overflowY: 'auto' }}>
                     <table className="saas-table">
-                      <thead><tr><th>Rider</th><th>Status</th><th>Speed</th><th>Order</th></tr></thead>
+                      <thead><tr><th>Rider</th><th>Status</th><th>Speed</th><th>Assigned Order</th></tr></thead>
                       <tbody>
                         {riders.slice(0, 15).map((r) => (
                           <tr key={r.rider_id}>
                             <td className="mono">{r.rider_id}</td>
                             <td><span className={`tag ${r.status === 'assigned' ? 'warn' : 'ok'}`}>{r.status || 'available'}</span></td>
                             <td className="mono">{Number(r.speed_kmph || 0).toFixed(1)} km/h</td>
-                            <td className="mono" style={{ color: '#6c7f9e' }}>{r.assigned_order_id || '—'}</td>
+                            <td className="mono" style={{ color: '#6c80a6' }}>{r.assigned_order_id || '—'}</td>
                           </tr>
                         ))}
                         {!riders.length && <tr><td colSpan="4" className="empty-state">Waiting for live rider telemetry.</td></tr>}
@@ -663,25 +845,26 @@ export default function App() {
             </div>
           )}
 
+          {/* TAB 4: INVENTORY & RESTOCK */}
           {tab === 'inventory' && (
-            <>
+            <div className="view-enter">
               <div className="kpi-grid-4">
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#f59e0b' }}>
                   <div className="kpi-top"><span>Low-Stock Breaches</span><AlertTriangle size={14} /></div>
-                  <div className="kpi-val">{overview.low_stock_count ?? 0}</div>
-                  <div className="kpi-sub">At or below reorder point</div>
+                  <div className="kpi-val"><AnimatedNumber value={overview.low_stock_count} /></div>
+                  <div className="kpi-sub">At or below reorder threshold</div>
                 </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#6366f1' }}>
                   <div className="kpi-top"><span>Ranked Restock Actions</span><Box size={14} /></div>
-                  <div className="kpi-val">{restock.length}</div>
+                  <div className="kpi-val"><AnimatedNumber value={restock.length} /></div>
                   <div className="kpi-sub">Positive qty recommendations</div>
                 </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#06b6d4' }}>
                   <div className="kpi-top"><span>Forecast Mode</span><Sliders size={14} /></div>
-                  <div className="kpi-val" style={{ fontSize: 18 }}>{forecast.live_coverage_ready ? 'LIVE 4H' : 'FALLBACK'}</div>
+                  <div className="kpi-val" style={{ fontSize: 19 }}>{forecast.live_coverage_ready ? 'LIVE 4H' : 'FALLBACK'}</div>
                   <div className="kpi-sub">Automated restock: disabled</div>
                 </div>
-                <div className="kpi-card">
+                <div className="kpi-card" style={{ '--accent': '#10b981' }}>
                   <div className="kpi-top"><span>Selected Method</span><CheckCircle2 size={14} /></div>
                   <div className="kpi-val" style={{ fontSize: 16 }}>{forecast.selected_demand_method || 'recent4h_baseline'}</div>
                   <div className="kpi-sub">ML blend: {(Number(forecast.ensemble_ml_weight || 0) * 100).toFixed(1)}%</div>
@@ -693,7 +876,7 @@ export default function App() {
                   <div>
                     <div className="card-eyebrow">DEMAND FORECASTING & REPLENISHMENT</div>
                     <h2 className="card-title">Ranked Restock Recommendations ({filteredRestock.length})</h2>
-                    <p className="card-desc">Click any row to inspect provenance, coverage status, and safety-stock math.</p>
+                    <p className="card-desc">Click any row to open the slide-over governance & safety-stock inspector.</p>
                   </div>
                   <button className="icon-btn primary" onClick={() => setAdjustModal({})}>
                     <PackagePlus size={14} /> Manual Stock Event
@@ -716,7 +899,7 @@ export default function App() {
                 <div className="table-wrap">
                   <table className="saas-table">
                     <thead>
-                      <tr><th>Store / SKU</th><th>Available / Safety</th><th>4h Forecast</th><th>Recommended</th><th>Source & Coverage</th><th>Action</th></tr>
+                      <tr><th>Store / SKU</th><th>Available / Safety</th><th>4h Forecast</th><th>Recommended</th><th>Source & Coverage</th><th>Inspect</th></tr>
                     </thead>
                     <tbody>
                       {filteredRestock.slice(0, 40).map((x) => {
@@ -745,41 +928,12 @@ export default function App() {
                   </table>
                 </div>
               </div>
-
-              <div className="card">
-                <div className="card-head">
-                  <div>
-                    <div className="card-eyebrow">THRESHOLD ALERTS</div>
-                    <h2 className="card-title">Low-Stock Breaches ({(overview.low_stock || []).length})</h2>
-                  </div>
-                </div>
-                <div className="table-wrap">
-                  <table className="saas-table">
-                    <thead><tr><th>Store</th><th>SKU</th><th>Available</th><th>Reorder Point</th><th>Quick Replenish</th></tr></thead>
-                    <tbody>
-                      {(overview.low_stock || []).slice(0, 20).map((x) => (
-                        <tr key={`${x.store_id}-${x.sku_id}`}>
-                          <td className="mono">{x.store_id}</td>
-                          <td className="mono">{x.sku_id}</td>
-                          <td><span className={`tag ${x.available === 0 ? 'err' : 'warn'}`}>{x.available} units</span></td>
-                          <td className="mono">{x.reorder_point ?? '—'}</td>
-                          <td>
-                            <button className="icon-btn" style={{ padding: '5px 9px', fontSize: 11 }} onClick={() => setAdjustModal({ store_id: x.store_id, sku_id: x.sku_id, quantity_delta: 20, reason: 'manual_restock' })}>
-                              +20 Restock
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                      {!(overview.low_stock || []).length && <tr><td colSpan="5" className="empty-state">No reorder threshold breaches detected.</td></tr>}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </>
+            </div>
           )}
 
+          {/* TAB 5: STREAMING, ML & SAARTHI TELEMETRY */}
           {tab === 'telemetry' && (
-            <>
+            <div className="view-enter">
               <div className="grid-2">
                 <div className="card">
                   <div className="card-head">
@@ -800,7 +954,7 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                  <div style={{ marginTop: 12, fontSize: 11.5, color: '#6c7f9e' }}>
+                  <div style={{ marginTop: 12, fontSize: 11.5, color: '#6c80a6' }}>
                     Last push: {beacon.last_sent_ts ? new Date(beacon.last_sent_ts * 1000).toLocaleString('en-IN') : 'Pending'} · Team 5 · Hack 1
                   </div>
                 </div>
@@ -887,7 +1041,7 @@ export default function App() {
                             <td className="mono"><b>{x.store_id}</b></td>
                             <td className="mono">{x.orders}</td>
                             <td className="mono">{money(x.revenue_inr)}</td>
-                            <td className="mono" style={{ color: '#6c7f9e' }}>
+                            <td className="mono" style={{ color: '#6c80a6' }}>
                               {x.window_start ? new Date(x.window_start).toLocaleTimeString('en-IN') : '—'}
                             </td>
                           </tr>
@@ -898,11 +1052,12 @@ export default function App() {
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           )}
 
+          {/* TAB 6: CUSTOMER STOREFRONT */}
           {tab === 'storefront' && (
-            <div className="grid-12">
+            <div className="view-enter grid-12">
               <div className="card">
                 <div className="card-head">
                   <div>
@@ -968,7 +1123,7 @@ export default function App() {
                 </div>
 
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 11.5, color: '#a5b4cf', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <div style={{ fontSize: 11.5, color: '#a9b9d9', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
                     <MapPin size={13} /> Quick Mumbai Presets
                   </div>
                   <div className="chip-row" style={{ marginBottom: 10 }}>
@@ -990,14 +1145,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid #1e2c48', paddingTop: 12, marginBottom: 14 }}>
+                <div style={{ borderTop: '1px solid rgba(99,132,209,0.16)', paddingTop: 12, marginBottom: 14 }}>
                   {cartItems.length ? cartItems.map((item) => {
                     const prod = products.find((p) => p.sku_id === item.sku_id);
                     return (
-                      <div key={item.sku_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid rgba(30,44,72,0.5)', fontSize: 12.5 }}>
+                      <div key={item.sku_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid rgba(99,132,209,0.1)', fontSize: 12.5 }}>
                         <div>
                           <b>{prod?.product_name || item.sku_id}</b>
-                          <div style={{ fontSize: 11, color: '#6c7f9e' }}>{item.quantity} × {money(prod?.list_price_inr)}</div>
+                          <div style={{ fontSize: 11, color: '#6c80a6' }}>{item.quantity} × {money(prod?.list_price_inr)}</div>
                         </div>
                         <div className="qty-ctrl">
                           <button className="qty-btn" onClick={() => adjustCart(item.sku_id, -1)}>−</button>
@@ -1006,18 +1161,30 @@ export default function App() {
                       </div>
                     );
                   }) : (
-                    <div className="empty-state">Add items to test nearest-store routing, ETA scoring, Kafka outbox & Spark streaming.</div>
+                    <div className="empty-state">Add items to test live dark-store routing, climate safety checks & ETA inference.</div>
                   )}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <span style={{ color: '#a5b4cf', fontSize: 13 }}>Estimated Total</span>
-                  <b style={{ fontSize: 20, fontFamily: 'Plus Jakarta Sans' }}>{money(cartTotal)}</b>
+                  <span style={{ color: '#a9b9d9', fontSize: 13 }}>Estimated Total</span>
+                  <b style={{ fontSize: 21, fontFamily: 'Plus Jakarta Sans' }}>{money(cartTotal)}</b>
                 </div>
 
                 <button className="icon-btn primary" style={{ width: '100%', justifyContent: 'center', padding: '12px 16px', fontSize: 13.5 }} disabled={!cartItems.length || placingOrder} onClick={placeOrder}>
-                  {placingOrder ? 'Routing to Nearest Dark Store…' : 'Place Live Order'}
+                  {placingOrder ? 'Routing to Nearest Dark Store…' : isStorm ? 'Test Order Under Storm Halt' : 'Place Live Order'}
                 </button>
+
+                {lastCustomerOrder && (
+                  <div className="notice-box ok" style={{ marginTop: 14 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                      <span className="mono">{lastCustomerOrder.order_id}</span>
+                      <span>{lastCustomerOrder.status.toUpperCase()}</span>
+                    </div>
+                    <div style={{ marginTop: 4 }}>
+                      Store {lastCustomerOrder.selected_store_id} · ETA {lastCustomerOrder.predicted_delivery_minutes} min
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
