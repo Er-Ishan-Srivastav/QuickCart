@@ -138,3 +138,142 @@ body {
   color: #6ee7b7;
   margin-bottom: 4px;
 }
+
+/* Full-Width Interactive Leaflet Fleet Radar Map */
+.qc-radar-panel {
+  margin-bottom: 20px;
+}
+
+.qc-radar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.qc-radar-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qc-layer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.7);
+  color: #64748b;
+  transition: all 0.15s ease;
+}
+
+.qc-layer-chip .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.qc-layer-chip.store.on { color: #67e8f9; border-color: rgba(6, 182, 212, 0.55); background: rgba(6, 182, 212, 0.16); }
+.qc-layer-chip.assigned.on { color: #fcd34d; border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.18); }
+.qc-layer-chip.route.on { color: #c7d2fe; border-color: rgba(129, 140, 248, 0.55); background: rgba(99, 102, 241, 0.18); }
+.qc-layer-chip.avail.on { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); }
+.qc-layer-chip.reset.on { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.4); background: rgba(30, 41, 59, 0.85); }
+
+.qc-leaflet-stage {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(99, 132, 209, 0.35);
+  background: #070d1c;
+}
+
+.qc-leaflet-canvas {
+  width: 100%;
+  height: 100%;
+  background: #070d1c;
+}
+
+.qc-map-weather-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 900;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.qc-pin-wrap {
+  background: transparent;
+  border: none;
+}
+
+.qc-pin-store {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+  border: 1.5px solid #e0f2fe;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: Consolas, monospace;
+  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.55);
+}
+
+.qc-pin-assigned {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.95);
+  border: 2px solid #fef08a;
+  font-size: 14px;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.qc-pin-customer {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #a78bfa;
+  border: 2px solid #f5f3ff;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.85);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(99, 132, 209, 0.45) !important;
+  border-radius: 10px !important;
+}
+
+.leaflet-popup-tip {
+  background: #0f172a !important;
+}
+
+.qc-map-pop {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}

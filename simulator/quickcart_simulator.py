@@ -10,7 +10,58 @@ from services.events import event_envelope
 def rows(path):
     with open(path,newline="",encoding="utf-8") as f: return list(csv.DictReader(f))
 
+
+
+def _order_lifecycle_loop(api_base: str):
+    """Continuously advance live orders through picking -> packed -> rider_assigned -> out_for_delivery -> delivered."""
+    import time as _t
+    import requests as _req
+
+    next_stage = {
+        "accepted": "picking",
+        "picking": "packed",
+        "packed": "rider_assigned",
+        "rider_assigned": "out_for_delivery",
+        "out_for_delivery": "delivered",
+    }
+    _t.sleep(3)
+    logged_err = False
+    while True:
+        try:
+            resp = _req.get(f"{api_base}/api/v1/ops/overview", timeout=4)
+            if resp.ok:
+                orders = (resp.json() or {}).get("orders") or []
+                progressed = 0
+                for o in orders[:24]:
+                    cur = o.get("status")
+                    nxt = next_stage.get(cur)
+                    if not nxt:
+                        continue
+                    url = api_base + "/api/v1/orders/{order_id}/status".format(order_id=o["order_id"])
+                    r2 = _req.request(
+                        "PATCH",
+                        url,
+                        json={"status": nxt},
+                        timeout=4,
+                    )
+                    if r2.ok:
+                        progressed += 1
+                    elif not logged_err:
+                        print(f"[order-lifecycle] HTTP {r2.status_code} on PATCH {url}: {r2.text[:200]}", flush=True)
+                        logged_err = True
+                    if progressed >= 12:
+                        break
+        except Exception as exc:
+            if not logged_err:
+                print(f"[order-lifecycle] error: {exc}", flush=True)
+                logged_err = True
+        _t.sleep(2.0)
+
+
 def main():
+    import os as _os, threading as _th
+    _api_base = (_os.getenv("API_BASE_URL") or _os.getenv("API_URL") or "http://api:8000").rstrip("/")
+    _th.Thread(target=_order_lifecycle_loop, args=(_api_base,), name="order-lifecycle", daemon=True).start()
     p=argparse.ArgumentParser(); p.add_argument("--rate",type=float,default=settings.simulator_rate_per_sec); p.add_argument("--duration",type=int,default=0,help="Run forever when zero"); p.add_argument("--api",default=settings.simulator_api_url); p.add_argument("--seed",type=int,default=settings.simulator_seed); a=p.parse_args()
     root=Path(settings.dataset_dir); stores=rows(root/"dark_stores.csv"); caps=rows(root/"store_sku_capacity.csv"); skus=rows(root/"sku_catalogue.csv")
     by_store={s["store_id"]:[] for s in stores}

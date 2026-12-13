@@ -1,5 +1,6 @@
 /* QC_FONT_SCALE_V1 */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import FleetRadarMap from './components/FleetRadarMap';
 import { QuickCartLogoMark, QuickCartHeroBanner } from './components/QuickCartBrand';
 import {
   Activity,
@@ -761,7 +762,15 @@ export default function App() {
 
           {/* TAB 3: ORDERS & FLEET RADAR */}
           {tab === 'orders' && (
-            <div className="view-enter grid-12">
+            <>
+          <FleetRadarMap
+            stores={stores}
+            riders={riders}
+            orders={overview?.orders || []}
+            inventoryHealth={overview?.inventory_health || []}
+            climate={climate}
+          />
+          <div className="view-enter grid-12">
               <div className="card">
                 <div className="card-head">
                   <div>
@@ -847,7 +856,7 @@ export default function App() {
               <div className="card">
                 <div className="card-head">
                   <div>
-                    <div className="card-eyebrow">INTERACTIVE GEOSPATIAL RADAR</div>
+                    
                     <h2 className="card-title">Dark Stores & Live Riders</h2>
                   </div>
                   <span className="tag info">{riders.length} tracked</span>
@@ -880,6 +889,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+        </>
           )}
 
           {/* TAB 4: INVENTORY & RESTOCK */}

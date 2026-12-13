@@ -454,7 +454,7 @@ def update_order(order_id: str, body: StatusRequest):
 
 @app.get("/api/v1/riders")
 def list_riders():
-    rider_ids = r.zrange("qc:riders:geo", 0, -1)
+    rider_ids = [rid for rid in r.zrange("qc:riders:geo", 0, -1) if not str(rid).startswith("LOAD-RIDER-")]
     if not rider_ids:
         return []
     pipe = r.pipeline(transaction=False)
@@ -464,6 +464,7 @@ def list_riders():
     for rid, item in zip(rider_ids, pipe.execute()):
         if item and item.get("lat") is not None:
             riders.append({"rider_id": rid, **item})
+    riders.sort(key=lambda x: (0 if x.get("status") == "assigned" else 1, str(x.get("rider_id", ""))))
     return riders
 
 
