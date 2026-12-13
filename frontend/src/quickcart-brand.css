@@ -277,3 +277,18 @@ body {
   font-size: 13px;
   line-height: 1.45;
 }
+
+/* Dark-mode styling for keyless OpenStreetMap tiles only (preserves true colors on markers & routes) */
+.qc-leaflet-canvas .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(192deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
+/* Sleeker pulsing amber dot for assigned riders so high dispatch volume never hides dark stores */
+.qc-pin-assigned {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 0 !important;
+  background: #f59e0b !important;
+  border: 2px solid #fef08a !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32), 0 2px 6px rgba(0, 0, 0, 0.6) !important;
+}

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const DARK_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 export default function FleetRadarMap({
   stores = [],
@@ -76,8 +76,7 @@ export default function FleetRadarMap({
     });
 
     L.tileLayer(DARK_TILES, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 18,
     }).addTo(map);
 
@@ -196,7 +195,7 @@ export default function FleetRadarMap({
           iconSize: [48, 22],
           iconAnchor: [24, 11],
         });
-        L.marker([lat, lon], { icon: storeIcon, zIndexOffset: 800 })
+        L.marker([lat, lon], { icon: storeIcon, zIndexOffset: 1100 })
           .bindPopup(
             `<div class="qc-map-pop"><strong>${s.store_id} · ${s.store_name || s.zone || 'Dark Store'}</strong><br/>Coverage: <span style="color:#6ee7b7">${pct}</span><br/>Low-stock SKUs: ${low}<br/>Coords: ${lat.toFixed(4)}, ${lon.toFixed(4)}</div>`,
           )
@@ -212,11 +211,11 @@ export default function FleetRadarMap({
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
         const riderIcon = L.divIcon({
           className: 'qc-pin-wrap',
-          html: `<div class="qc-pin-assigned"><span>🛵</span></div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14],
+          html: `<div class="qc-pin-assigned"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
         });
-        L.marker([lat, lon], { icon: riderIcon, zIndexOffset: 1000 })
+        L.marker([lat, lon], { icon: riderIcon, zIndexOffset: 900 })
           .bindPopup(
             `<div class="qc-map-pop"><strong>${r.rider_id} (DISPATCHED)</strong><br/>Order: <span style="color:#fcd34d">${r.assigned_order_id || 'Active'}</span><br/>Speed: ${r.speed_kmph || 0} km/h</div>`,
           )
@@ -225,7 +224,7 @@ export default function FleetRadarMap({
     }
 
     if (!fittedRef.current && boundsPts.length >= 2) {
-      map.fitBounds(boundsPts, { padding: [36, 36], maxZoom: 12 });
+      map.fitBounds(boundsPts, { padding: [30, 30], maxZoom: 14 });
       fittedRef.current = true;
     }
   }, [
@@ -249,7 +248,7 @@ export default function FleetRadarMap({
       .map((s) => [parseFloat(s.latitude), parseFloat(s.longitude)])
       .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b));
     if (pts.length >= 2) {
-      map.fitBounds(pts, { padding: [36, 36], maxZoom: 12 });
+      map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
     } else {
       map.setView([19.075, 73.025], 11);
     }
