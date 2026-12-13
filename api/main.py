@@ -506,7 +506,8 @@ async def websocket_endpoint(ws: WebSocket):
                     await ws.send_text(data)
                 except Exception:
                     break
-            await asyncio.sleep(0.05)
+            else:
+                await asyncio.sleep(0.05)
     except WebSocketDisconnect:
         pass
     finally:

@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-13T01:28:45.572530+00:00",
+  "target_rate_eps": 5200,
+  "duration_s": 616.33,
+  "workers": 6,
+  "sent_events": 3188638,
+  "callback_failures": 0,
+  "achieved_avg_eps": 5173.61,
+  "peak_2s_eps": 9346.4,
+  "met_5000_eps_10m_target": true
+}

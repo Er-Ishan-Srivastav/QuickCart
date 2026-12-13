@@ -1,0 +1,12 @@
+{
+  "run_id": "FAILOVER-AE19D931",
+  "timestamp": "2026-12-13T01:14:56.370570+00:00",
+  "killed_broker": "infra-kafka2-1",
+  "broker_confirmed_down_during_run": true,
+  "probes_sent": 200,
+  "send_failures": 0,
+  "probes_verified_with_broker_down": 200,
+  "missing_count": 0,
+  "zero_data_loss": true,
+  "elapsed_seconds": 21.73
+}
