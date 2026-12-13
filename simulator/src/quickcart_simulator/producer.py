@@ -20,34 +20,59 @@ TOPICS = ("order_event", "inventory_event", "rider_location")
 
 
 def ensure_topics(brokers: str) -> None:
-    """Create the three input topics with three partitions if they do not exist."""
+    """Create input topics with three partitions and verify their metadata.
+
+    kafka-python 2.x returns a CreateTopicsResponse object with a topic_errors
+    attribute; it is not a mapping of futures.
+    """
     admin = KafkaAdminClient(
         bootstrap_servers=brokers.split(","),
         client_id="quickcart-simulator-admin",
         request_timeout_ms=30000,
     )
     try:
-        futures = admin.create_topics(
+        response = admin.create_topics(
             new_topics=[
                 NewTopic(name=topic, num_partitions=3, replication_factor=1)
                 for topic in TOPICS
             ],
+            timeout_ms=30000,
             validate_only=False,
         )
-        for topic, future in futures.items():
-            try:
-                future.get(timeout=30)
-                LOGGER.info("Created topic %s with 3 partitions", topic)
-            except TopicAlreadyExistsError:
-                LOGGER.info("Topic %s already exists", topic)
-        descriptions = admin.describe_topics(list(TOPICS))
-        for description in descriptions:
-            name = description.get("topic", "unknown")
-            count = len(description.get("partitions", []))
-            if count < 3:
+
+        # Entries are (topic, error_code, error_message) on modern protocol
+        # versions; older versions may omit error_message.
+        for entry in response.topic_errors:
+            topic_name, error_code, *details = entry
+            error_message = details[0] if details else ""
+            if error_code == 0:
+                LOGGER.info("Created topic %s with 3 partitions", topic_name)
+            elif error_code == TopicAlreadyExistsError.errno:
+                LOGGER.info("Topic %s already exists", topic_name)
+            else:
                 raise RuntimeError(
-                    f"Kafka topic {name} has {count} partition(s); at least 3 are required."
+                    f"Could not create Kafka topic {topic_name!r}: "
+                    f"error_code={error_code}, message={error_message or 'unknown broker error'}"
                 )
+
+        descriptions = admin.describe_topics(list(TOPICS))
+        described = {item.get("topic"): item for item in descriptions}
+        for topic in TOPICS:
+            description = described.get(topic)
+            if description is None:
+                raise RuntimeError(f"Kafka topic {topic!r} was not visible after creation.")
+            partitions = description.get("partitions", [])
+            if description.get("error_code", 0) != 0:
+                raise RuntimeError(
+                    f"Kafka returned an error describing topic {topic!r}: "
+                    f"{description.get('error')}"
+                )
+            if len(partitions) < 3:
+                raise RuntimeError(
+                    f"Kafka topic {topic} has {len(partitions)} partition(s); "
+                    "at least 3 are required."
+                )
+            LOGGER.info("Verified topic %s with %d partitions", topic, len(partitions))
     finally:
         admin.close()
 
@@ -85,7 +110,11 @@ def publish_events(
     rider_number = 0
     riders = [f"RDR{number:03d}" for number in range(1, 21)]
 
-    LOGGER.info("Publishing %.2f order batches/sec for %d seconds", events_per_second, duration_seconds)
+    LOGGER.info(
+        "Publishing %.2f order batches/sec for %d seconds",
+        events_per_second,
+        duration_seconds,
+    )
     try:
         while time.monotonic() < deadline:
             order_number += 1
