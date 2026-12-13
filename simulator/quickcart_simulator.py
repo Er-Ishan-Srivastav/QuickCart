@@ -17,7 +17,7 @@ def main():
     for x in caps:
         if x["assortment_active_flag"] in {"1","True","true"}: by_store[x["store_id"]].append(x["sku_id"])
     sku_by_id={s["sku_id"]:s for s in skus}; rng=random.Random(a.seed)
-    producer=KafkaProducer(bootstrap_servers=settings.kafka_servers,value_serializer=lambda v:__import__('json').dumps(v,separators=(",",":")).encode(),acks="all",retries=10,linger_ms=10,compression_type="gzip",enable_idempotence=True,max_in_flight_requests_per_connection=5)
+    producer=KafkaProducer(bootstrap_servers=settings.kafka_servers,value_serializer=lambda v:__import__('json').dumps(v,separators=(",",":")).encode(),acks="all",retries=10,linger_ms=10,compression_type="gzip",enable_idempotence=True,max_in_flight_requests_per_connection=1)
     riders=[f"RDR{i:03d}" for i in range(1,101)]
     rider_home = {}
     rider_position = {}
