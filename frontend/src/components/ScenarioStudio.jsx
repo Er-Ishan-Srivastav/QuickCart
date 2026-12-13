@@ -86,15 +86,26 @@ export function ScenarioStudio({
             Runs live against Redis Atomic Lua, Kafka KRaft, PySpark 5m windows, ETA ML, and WebSocket push — including automatic rejections for stockouts and disruptive Mumbai monsoon storms.
           </div>
         </div>
-        <button
-          className="icon-btn primary"
-          style={{ padding: '12px 20px', fontSize: 13.5 }}
-          disabled={running}
-          onClick={() => onRunScenario('full_sequence')}
-        >
-          {running ? <RefreshCw size={16} className="spin" /> : <Play size={16} />}
-          {running ? 'Choreography Running…' : 'Run Full 5-Workflow Sequence'}
-        </button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            className="icon-btn emerald"
+            style={{ padding: '12px 18px', fontSize: 13.5 }}
+            disabled={running}
+            onClick={() => onRunScenario('rain_7pm_demo_story')}
+          >
+            <CloudRain size={16} />
+            7 PM Heavy Rain Demo Story
+          </button>
+          <button
+            className="icon-btn primary"
+            style={{ padding: '12px 20px', fontSize: 13.5 }}
+            disabled={running}
+            onClick={() => onRunScenario('full_sequence')}
+          >
+            {running ? <RefreshCw size={16} className="spin" /> : <Play size={16} />}
+            {running ? 'Choreography Running…' : 'Run Full 5-Workflow Sequence'}
+          </button>
+        </div>
       </div>
 
       {/* Individual Workflow Trigger Cards */}

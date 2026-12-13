@@ -22,7 +22,7 @@ def main():
         group_id="quickcart-ai-eta-scorer-v1",
         auto_offset_reset="latest",
         enable_auto_commit=False,
-        max_poll_records=500,
+        max_poll_records=1500,
         fetch_min_bytes=8192,
         fetch_max_wait_ms=50,
     )
@@ -34,7 +34,7 @@ def main():
     last_lag_check = 0.0
 
     while True:
-        records_map = consumer.poll(timeout_ms=150, max_records=500)
+        records_map = consumer.poll(timeout_ms=150, max_records=1500)
         if not records_map:
             continue
 
@@ -124,7 +124,7 @@ def main():
         pipe.execute()
 
         uncommitted += n
-        if uncommitted >= 1000 or (now_mono - last_commit) >= 1.0:
+        if uncommitted >= 3000 or (now_mono - last_commit) >= 1.0:
             consumer.commit()
             uncommitted = 0
             last_commit = now_mono
